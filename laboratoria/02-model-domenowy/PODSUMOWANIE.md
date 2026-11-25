@@ -23,6 +23,16 @@ Programowanie zaawansowane, laboratorium
 - Przygotowano diagram Mermaid zgodny z klasami.
 - Zmiany wykonano na osobnym branchu, w logicznych commitach.
 
+## Diagram modelu
+
+```mermaid
+classDiagram
+    Project "1" --> "0..*" TaskItem : Tasks
+    TaskItem "1" --> "0..*" Comment : Comments
+```
+
+Klucze obce to `TaskItem.ProjectId` i `Comment.TaskItemId`. Zapis `0..*` oznacza pustą lub dowolnie liczną kolekcję w relacji jeden-do-wielu.
+
 ## Weryfikacja
 
 Kompilacja Release z traktowaniem ostrzeżeń jako błędów przeszła bez błędów i ostrzeżeń. Projekt jest widoczny w solution. Uruchomienie według profilu `TaskFlow.Api` zwraca HTTP 200 i `{"application":"TaskFlow","status":"ok"}` pod adresem `http://127.0.0.1:5182/`.
