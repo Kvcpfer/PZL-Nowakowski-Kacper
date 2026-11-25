@@ -19,3 +19,9 @@ Kacper Nowakowski. Projekt indywidualny.
 ## Status
 
 Temat 1 - przygotowanie środowiska i repozytorium. Aplikacja będzie dodawana w kolejnych tematach.
+
+## Materiały Tematu 1
+
+- [Sprawdzone środowisko](SRODOWISKO.md)
+- [Sposób pracy z Git](PRACA-Z-GIT.md)
+- [Odpowiedzi do ćwiczeń](laboratoria/01-git/ODPOWIEDZI.md)
