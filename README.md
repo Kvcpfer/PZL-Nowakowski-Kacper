@@ -2,7 +2,7 @@
 
 Projekt na laboratoria z programowania zaawansowanego.
 
-TaskFlow będzie prostym API do organizowania pracy zespołu. Model opisuje projekty, zadania i komentarze. Aktualny etap obejmuje działający szkielet ASP.NET Core i klasy domenowe.
+TaskFlow służy do organizowania projektów, zadań i komentarzy. Aktualny etap obejmuje zapis w SQLite i prostą demonstracje CRUD uruchamianą w terminalu.
 
 ## Planowane technologie
 
@@ -18,7 +18,7 @@ Kacper Nowakowski. Projekt indywidualny.
 
 ## Status
 
-Temat 2 - szkielet aplikacji i model domenowy. Aplikacja odpowiada na żądanie `GET /`. Model jest przygotowany do podłączenia bazy danych w kolejnym temacie.
+Temat 3 - Entity Framework Core i operacje CRUD. Aplikacja korzysta z trwałej bazy. `GET /` potwierdza uruchomienie serwera.
 
 ## Uruchomienie
 
@@ -52,6 +52,10 @@ TaskFlow.Api/
     TaskStatus.cs
   Dtos/
     CreateTaskRequest.cs
+  Data/
+    AppDbContext.cs
+    CrudDemo.cs
+    Migrations/
 laboratoria/
 ```
 
@@ -75,6 +79,50 @@ Nazwy, tytuł i treść komentarza są wymagane. Opis projektu, opis zadania i t
 
 Szczegóły właściwości i DTO znajdują się w [opisie modelu](laboratoria/02-model-domenowy/MODEL.md).
 
+## Baza danych
+
+Projekt korzysta z EF Core 10.0.15 i providera SQLite. `AppDbContext` udostępnia `Projects`, `Tasks` i `Comments`. Baza znajduje się w pliku `TaskFlow.Api/taskflow.db`.
+
+Konfiguracja jest w `TaskFlow.Api/appsettings.json`.
+
+```json
+"ConnectionStrings": {
+  "TaskFlow": "Data Source=taskflow.db;Foreign Keys=True"
+}
+```
+
+Połączenie do lokalnego pliku SQLite jest zapisane bez hasła. Można je zmienić przez zmienną środowiskową `ConnectionStrings__TaskFlow`.
+
+Migracja `InitialCreate` jest zapisana w `TaskFlow.Api/Data/Migrations`. Polecenie użyte do jej utworzenia było następujące.
+
+```bash
+dotnet ef migrations add InitialCreate --project TaskFlow.Api --startup-project TaskFlow.Api --output-dir Data/Migrations
+```
+
+Żeby odtworzyć bazę z zapisanej migracji, wykonaj polecenia poniżej w katalogu repozytorium.
+
+```bash
+dotnet tool restore
+dotnet restore TaskFlow.sln
+dotnet ef database update --project TaskFlow.Api --startup-project TaskFlow.Api
+```
+
+Aplikacja stosuje brakujące migracje także przy zwykłym uruchomieniu. Pierwsza migracja dodaje jeden projekt, dwa zadania i komentarz. Ponowne uruchomienie zachowuje zapisane dane.
+
+Zadanie ma wymagany klucz `ProjectId`, a komentarz wymagany `TaskItemId`. Usunięcie projektu z zadaniami jest blokowane. Usunięcie zadania usuwa jego komentarze.
+
+Ograniczenia tego etapu dotyczą lokalnej bazy plikowej i demonstracji danych w terminalu. SQLite przechowuje daty jako tekst. `HasMaxLength` opisuje długości w modelu EF Core, a sprawdzenie długości tekstu wymaga walidacji w aplikacji. Plik bazy i jej pliki robocze są pomijane przez Git.
+
+## Demonstracja CRUD
+
+```bash
+dotnet run --project TaskFlow.Api -- --DemoCrud=true
+```
+
+Program dodaje projekt, zadanie i komentarz. Następnie odczytuje dane, zapisuje status `Done` i usuwa komentarz testowy. Na końcu usuwa własne zadanie i projekt. W bazie zostają dane przykładowe z migracji. Cały przebieg jest objęty transakcją.
+
+Demonstracja wykonuje cztery zapytania LINQ - wszystkie zadania, zadania `Todo`, zadania wybranego projektu oraz zadania uporządkowane po terminie. Odczyty korzystają z `AsNoTracking`, a operacje bazodanowe z metod asynchronicznych.
+
 ## Materiały Tematu 1
 
 - [Sprawdzone środowisko](SRODOWISKO.md)
@@ -88,3 +136,10 @@ Szczegóły właściwości i DTO znajdują się w [opisie modelu](laboratoria/02
 - [Podsumowanie zadania](laboratoria/02-model-domenowy/PODSUMOWANIE.md)
 - [Opis i diagram modelu](laboratoria/02-model-domenowy/MODEL.md)
 - [Pull request](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/3)
+
+## Materiały Tematu 3
+
+- [Ćwiczenie wprowadzające](laboratoria/03-ef-core-crud/WPROWADZENIE.md)
+- [Ćwiczenia utrwalające](laboratoria/03-ef-core-crud/ODPOWIEDZI.md)
+- [Podsumowanie zadania](laboratoria/03-ef-core-crud/PODSUMOWANIE.md)
+- [Pull request](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/4)
