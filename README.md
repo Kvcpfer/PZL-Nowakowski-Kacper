@@ -2,7 +2,7 @@
 
 Projekt na laboratoria z programowania zaawansowanego.
 
-TaskFlow służy do organizowania projektów, zadań i komentarzy. Aktualny etap obejmuje zapis w SQLite, usługi aplikacji i proste API zadań.
+TaskFlow służy do organizowania projektów, zadań i komentarzy. Aktualny etap obejmuje zapis w SQLite, usługi aplikacji i pełny CRUD zadań przez HTTP.
 
 ## Planowane technologie
 
@@ -18,7 +18,7 @@ Kacper Nowakowski. Projekt indywidualny.
 
 ## Status
 
-Temat 4 - warstwa usług i dependency injection. Aplikacja korzysta z trwałej bazy. `GET /` potwierdza uruchomienie serwera, a `GET /tasks` zwraca zadania.
+Temat 5 - Minimal API i kontroler porównawczy. `GET /` potwierdza uruchomienie serwera, a `GET /api/tasks` zwraca zadania. Oba podejścia korzystają z tej samej usługi.
 
 ## Uruchomienie
 
@@ -53,6 +53,7 @@ TaskFlow.Api/
     TaskPriority.cs
   Dtos/
     CreateTaskRequest.cs
+    UpdateTaskRequest.cs
     ChangeTaskStatusRequest.cs
     TaskResponse.cs
   Data/
@@ -66,6 +67,8 @@ TaskFlow.Api/
     Priority/
   Endpoints/
     TaskEndpoints.cs
+  Controllers/
+    TasksController.cs
 laboratoria/
 ```
 
@@ -142,26 +145,77 @@ builder.Services.AddSingleton<ITaskPriorityStrategy, DueDatePriorityStrategy>();
 
 Service Pattern porządkuje operacje zadań. Strategy wydziela sposób obliczania priorytetu. Nie dodano osobnego Repository, ponieważ proste zapytania są używane w jednej usłudze. Dodatkowe opakowanie `FindAsync`, `Add` i `SaveChangesAsync` powielałoby możliwości EF Core. Do tej decyzji można wrócić przy powtarzających się, złożonych zapytaniach.
 
-Reguła biznesowa blokuje zmianę `Done` na inny status przez zwykłą zmianę statusu. Trzeba użyć `ReopenAsync`, które ustawia `Todo`. Blokada obejmuje też próbę obejścia reguły przez `InProgress`. Do archiwalnego projektu nie można dodać nowego zadania.
+Reguła biznesowa blokuje zmianę `Done` na inny status przez zwykłą zmianę statusu i przez pełny `PUT`. Trzeba użyć `ReopenAsync`, które ustawia `Todo`. Blokada obejmuje też próbę obejścia reguły przez `InProgress`. Do archiwalnego projektu nie można dodać ani przenieść zadania przez `PUT`.
 
 W Temacie 3 operacje były w `CrudDemo`. Teraz tworzenie, odczyt, zmiana statusu i usuwanie zadania wywołują usługę. Dodano też cienkie endpointy korzystające z tej samej usługi. Demonstracja nadal koordynuje własne dane projektu i komentarza.
 
-## API zadań
+## API
+
+Bazowy adres to `http://127.0.0.1:5182`. Główny zasób `/api/tasks` jest zrealizowany w Minimal API, w pliku `TaskEndpoints.cs`.
 
 | Metoda | Adres | Działanie |
 | --- | --- | --- |
-| GET | /tasks | Lista zadań |
-| GET | /tasks/{id} | Jedno zadanie |
-| POST | /tasks | Utworzenie zadania |
-| PATCH | /tasks/{id}/status | Zmiana statusu |
-| POST | /tasks/{id}/reopen | Ponowne otwarcie zakończonego zadania |
-| DELETE | /tasks/{id} | Usunięcie zadania i jego komentarzy |
+| GET | /api/tasks | Lista zadań |
+| GET | /api/tasks/{id} | Jedno zadanie |
+| POST | /api/tasks | Utworzenie zadania |
+| PUT | /api/tasks/{id} | Pełna zmiana edytowalnych pól |
+| DELETE | /api/tasks/{id} | Usunięcie zadania i jego komentarzy |
+| PATCH | /api/tasks/{id}/status | Zmiana samego statusu |
+| POST | /api/tasks/{id}/reopen | Ponowne otwarcie zakończonego zadania |
+
+Lista obsługuje opcjonalne parametry `status`, `projectId` oraz `orderByDueDate`. Można je łączyć.
+
+```http
+GET /api/tasks?status=Todo&projectId=1&orderByDueDate=true
+```
+
+Przykładowy request tworzenia wygląda następująco. Nowe zadanie dostaje status Todo. Projekt o numerze 1 jest w danych przykładowych.
+
+```http
+POST /api/tasks
+Content-Type: application/json
+
+{
+  "title": "Sprawdzić API",
+  "description": "Ćwiczenie HTTP",
+  "projectId": 1,
+  "dueDate": "2026-12-05T12:00:00Z"
+}
+```
+
+`POST` zwraca 201, DTO utworzonego zadania i nagłówek Location, np. `/api/tasks/3`. Numer należy odczytać z odpowiedzi. Kolejny przykład zakłada, że utworzone zadanie ma numer 3.
+
+```http
+PUT /api/tasks/3
+Content-Type: application/json
+
+{
+  "title": "Sprawdzić API po zmianie",
+  "description": null,
+  "status": "InProgress",
+  "projectId": 1,
+  "dueDate": null
+}
+```
+
+`PUT` wymaga tytułu, statusu i identyfikatora projektu. Zastępuje wszystkie edytowalne pola. Pominięty opis i termin zostają ustawione na null. Ponowienie tego samego żądania nie tworzy rekordu i nie zmienia Id ani CreatedAt. Można edytować tytuł zakończonego zadania, zachowując Done, ale jego cofnięcie wymaga jawnego otwarcia.
 
 Statusy przesyła się jako tekst `Todo`, `InProgress` albo `Done`. Odpowiedź zawiera DTO `TaskResponse`, bez nawigacji do projektu i komentarzy. Błędne dane zwracają `400`, brak rekordu `404`, a naruszenie reguły `409`. Utworzenie zadania zwraca `201` z adresem w nagłówku Location, a usunięcie `204`.
 
-Po uruchomieniu otwórz w przeglądarce `http://127.0.0.1:5182/tasks`. Dokładne kroki sprawdzania zmian statusu są w [instrukcji Tematu 4](laboratoria/04-uslugi-i-di/SPRAWDZENIE.md). API działa lokalnie i na tym etapie nie ma logowania użytkowników.
+Daty odpowiedzi są w UTC z oznaczeniem Z. Termin z przesunięciem strefy jest przeliczany na UTC. Termin bez podanej strefy jest traktowany jako UTC. `Id`, `CreatedAt` i obliczany `Priority` nie należą do DTO wejściowych.
 
-Weryfikacjia z 28 listopada 2026 obejmowała kompilację Release bez błędów i ostrzeżeń, zachowanie CRUD, 39 sprawdzeń usług, DI i strategii oraz 21 odpowiedzi HTTP. Bazę do prób HTTP utworzono osobno.
+Wersja porównawcza w `TasksController.cs` udostępnia dwa odczyty pod osobnymi trasami.
+
+```http
+GET /api/controller/tasks?status=Todo
+GET /api/controller/tasks/1
+```
+
+Kontroler używa `[ApiController]`, atrybutów tras i constructor injection. Minimal API używa `MapGroup` oraz parametrów endpointu do DI. Każde podejście ma w tym projekcie jeden plik warstwy HTTP, wspólne DTO i wspólną usługę. Kontroler zawiera dwa odczyty, a Minimal API pełny CRUD. Dla obecnej wielkości projektu pozostawiono Minimal API jako główne podejście.
+
+Trasa `/tasks` z Tematu 4 nadal obsługuje te same operacje przez wspólne mapowanie. Dokładne kroki i oczekiwane odpowiedzi są w [instrukcji Tematu 5](laboratoria/05-api/SPRAWDZENIE.md). Przykładowe żądania zapisano też w `TaskFlow.Api/TaskFlow.Api.http`. API działa lokalnie i na tym etapie nie ma logowania użytkowników.
+
+Sprawdznie z 28 listopada 2026 obejmowało kompilację Release bez błędów i ostrzeżeń, zachowanie wcześniejszego CRUD, 63 sprawdzenia usług oraz 91 odpowiedzi HTTP. Porównano dane obu odczytów, filtry, walidację, powtórzenie PUT, daty UTC i regułę Done. Próby HTTP korzystały z osobnego pliku bazy.
 
 ## Demonstracja CRUD
 
@@ -202,3 +256,11 @@ Demonstracja wykonuje cztery zapytania LINQ - wszystkie zadania, zadania `Todo`,
 - [Jak sprawdzić działanie](laboratoria/04-uslugi-i-di/SPRAWDZENIE.md)
 - [Przykład trzech strategii](laboratoria/04-uslugi-i-di/StrategyDemo/Program.cs)
 - [Pull request](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/5)
+
+## Materiały Tematu 5
+
+- [Ćwiczenie wprowadzające](laboratoria/05-api/WPROWADZENIE.md)
+- [Ćwiczenia utrwalające](laboratoria/05-api/ODPOWIEDZI.md)
+- [Podsumowanie zadania](laboratoria/05-api/PODSUMOWANIE.md)
+- [Jak sprawdzić API](laboratoria/05-api/SPRAWDZENIE.md)
+- [Pull request](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/6)

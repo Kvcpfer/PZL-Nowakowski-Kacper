@@ -13,6 +13,8 @@ builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddSingleton<ITaskPriorityStrategy, DueDatePriorityStrategy>();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
+builder.Services.AddControllers().AddJsonOptions(options =>
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 
 var app = builder.Build();
 
@@ -36,5 +38,6 @@ app.MapGet("/", () => new
 });
 
 app.MapTaskEndpoints();
+app.MapControllers();
 
 app.Run();

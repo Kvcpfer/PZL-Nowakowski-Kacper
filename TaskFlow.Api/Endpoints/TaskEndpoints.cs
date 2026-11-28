@@ -1,5 +1,6 @@
 using TaskFlow.Api.Dtos;
 using TaskFlow.Api.Services;
+using TaskStatus = TaskFlow.Api.Domain.TaskStatus;
 
 namespace TaskFlow.Api.Endpoints;
 
@@ -7,10 +8,23 @@ public static class TaskEndpoints
 {
     public static void MapTaskEndpoints(this WebApplication app)
     {
-        var tasks = app.MapGroup("/tasks");
+        MapTaskGroup(app.MapGroup("/api/tasks"), "/api/tasks");
+        MapTaskGroup(app.MapGroup("/tasks"), "/tasks");
+    }
 
-        tasks.MapGet("", async (ITaskService service, CancellationToken cancellationToken) =>
-            Results.Ok(await service.GetAllAsync(cancellationToken: cancellationToken)));
+    private static void MapTaskGroup(RouteGroupBuilder tasks, string basePath)
+    {
+        tasks.MapGet("", async (TaskStatus? status, int? projectId, bool? orderByDueDate,
+            ITaskService service, CancellationToken cancellationToken) =>
+        {
+            if (status is not null && !Enum.IsDefined(status.Value))
+                return Results.BadRequest(new { error = "Nieprawidłowy filtr statusu." });
+            if (projectId is <= 0)
+                return Results.BadRequest(new { error = "Identyfikator projektu musi być dodatni." });
+
+            return Results.Ok(await service.GetAllAsync(status, projectId,
+                orderByDueDate.GetValueOrDefault(), cancellationToken));
+        });
 
         tasks.MapGet("/{id:int}", async (int id, ITaskService service, CancellationToken cancellationToken) =>
         {
@@ -22,9 +36,13 @@ public static class TaskEndpoints
         {
             var result = await service.CreateAsync(request, cancellationToken);
             return result.Outcome == TaskServiceOutcome.Success
-                ? Results.Created($"/tasks/{result.Task!.Id}", result.Task)
+                ? Results.Created($"{basePath}/{result.Task!.Id}", result.Task)
                 : ToHttpResult(result);
         });
+
+        tasks.MapPut("/{id:int}", async (int id, UpdateTaskRequest request,
+            ITaskService service, CancellationToken cancellationToken) =>
+            ToHttpResult(await service.UpdateAsync(id, request, cancellationToken)));
 
         tasks.MapPatch("/{id:int}/status", async (int id, ChangeTaskStatusRequest request,
             ITaskService service, CancellationToken cancellationToken) =>
