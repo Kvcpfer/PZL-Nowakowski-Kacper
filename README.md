@@ -2,7 +2,7 @@
 
 Projekt na laboratoria z programowania zaawansowanego.
 
-TaskFlow służy do organizowania projektów, zadań i komentarzy. Aktualny etap obejmuje zapis w SQLite i prostą demonstracje CRUD uruchamianą w terminalu.
+TaskFlow służy do organizowania projektów, zadań i komentarzy. Aktualny etap obejmuje zapis w SQLite, usługi aplikacji i proste API zadań.
 
 ## Planowane technologie
 
@@ -18,7 +18,7 @@ Kacper Nowakowski. Projekt indywidualny.
 
 ## Status
 
-Temat 3 - Entity Framework Core i operacje CRUD. Aplikacja korzysta z trwałej bazy. `GET /` potwierdza uruchomienie serwera.
+Temat 4 - warstwa usług i dependency injection. Aplikacja korzysta z trwałej bazy. `GET /` potwierdza uruchomienie serwera, a `GET /tasks` zwraca zadania.
 
 ## Uruchomienie
 
@@ -50,16 +50,26 @@ TaskFlow.Api/
     TaskItem.cs
     Comment.cs
     TaskStatus.cs
+    TaskPriority.cs
   Dtos/
     CreateTaskRequest.cs
+    ChangeTaskStatusRequest.cs
+    TaskResponse.cs
   Data/
     AppDbContext.cs
     CrudDemo.cs
     Migrations/
+  Services/
+    ITaskService.cs
+    TaskService.cs
+    TaskServiceResult.cs
+    Priority/
+  Endpoints/
+    TaskEndpoints.cs
 laboratoria/
 ```
 
-`TaskFlow.sln` grupuje projekty. `TaskFlow.Api.csproj` określa ustawienia aplikacji. `Program.cs` tworzy aplikację i udostępnia jej pierwszy adres HTTP.
+`TaskFlow.sln` grupuje projekty. `TaskFlow.Api.csproj` określa ustawienia aplikacji. `Program.cs` rejestruje zależności i uruchamia aplikację.
 
 ## Model domenowy
 
@@ -111,7 +121,47 @@ Aplikacja stosuje brakujące migracje także przy zwykłym uruchomieniu. Pierwsz
 
 Zadanie ma wymagany klucz `ProjectId`, a komentarz wymagany `TaskItemId`. Usunięcie projektu z zadaniami jest blokowane. Usunięcie zadania usuwa jego komentarze.
 
-Ograniczenia tego etapu dotyczą lokalnej bazy plikowej i demonstracji danych w terminalu. SQLite przechowuje daty jako tekst. `HasMaxLength` opisuje długości w modelu EF Core, a sprawdzenie długości tekstu wymaga walidacji w aplikacji. Plik bazy i jej pliki robocze są pomijane przez Git.
+SQLite jest lokalną bazą plikową i przechowuje daty jako tekst. `HasMaxLength` opisuje długości w modelu EF Core. `TaskService` sprawdza długość tytułu i opisu przy tworzeniu zadania. Plik bazy i jej pliki robocze są pomijane przez Git. Priorytet jest obliczany przy odczycie i nie ma własnej kolumny. Temat 4 nie wymagał nowej migracji.
+
+## Architektura i dependency injection
+
+Przepływ operacji to `HTTP -> TaskEndpoints -> ITaskService -> TaskService -> AppDbContext -> SQLite`.
+
+`TaskEndpoints` obsługuje żądania i statusy HTTP. `TaskService` pobiera i zapisuje zadania oraz sprawdza reguły biznesowe. `AppDbContext` odpowiada za mapowanie danych i ich zapis. To podział według SRP. Każda część ma inne powody do zmiany.
+
+Główne interfejsy to `ITaskService` i `ITaskPriorityStrategy`. API korzysta z interfejsu usługi, a usługa z interfejsu strategii priorytetu. To przykłady DIP. Implementację strategii można podmienić bez zmiany endpointów.
+
+```csharp
+builder.Services.AddScoped<ITaskService, TaskService>();
+builder.Services.AddSingleton<ITaskPriorityStrategy, DueDatePriorityStrategy>();
+```
+
+`TaskService` i `AppDbContext` mają lifetime Scoped. W żądaniu HTTP korzystają z jednego zakresu. Konstruktor usługi otrzymuje kontekst i strategię. W demonstracji terminalowej zakres jest tworzony jawnie przez `CreateAsyncScope`.
+
+`DueDatePriorityStrategy` jest bezstanowym Singletonem. Zwraca `High` dla zadania z terminem do jednego dnia, w tym zaległego, `Normal` do trzech dni i `Low` dla późniejszego terminu. Zadania zakończone i bez terminu mają `Low`. Strategia przyjmuje bieżący czas jako argument, co pozwala sprawdzić granice bez czekania.
+
+Service Pattern porządkuje operacje zadań. Strategy wydziela sposób obliczania priorytetu. Nie dodano osobnego Repository, ponieważ proste zapytania są używane w jednej usłudze. Dodatkowe opakowanie `FindAsync`, `Add` i `SaveChangesAsync` powielałoby możliwości EF Core. Do tej decyzji można wrócić przy powtarzających się, złożonych zapytaniach.
+
+Reguła biznesowa blokuje zmianę `Done` na inny status przez zwykłą zmianę statusu. Trzeba użyć `ReopenAsync`, które ustawia `Todo`. Blokada obejmuje też próbę obejścia reguły przez `InProgress`. Do archiwalnego projektu nie można dodać nowego zadania.
+
+W Temacie 3 operacje były w `CrudDemo`. Teraz tworzenie, odczyt, zmiana statusu i usuwanie zadania wywołują usługę. Dodano też cienkie endpointy korzystające z tej samej usługi. Demonstracja nadal koordynuje własne dane projektu i komentarza.
+
+## API zadań
+
+| Metoda | Adres | Działanie |
+| --- | --- | --- |
+| GET | /tasks | Lista zadań |
+| GET | /tasks/{id} | Jedno zadanie |
+| POST | /tasks | Utworzenie zadania |
+| PATCH | /tasks/{id}/status | Zmiana statusu |
+| POST | /tasks/{id}/reopen | Ponowne otwarcie zakończonego zadania |
+| DELETE | /tasks/{id} | Usunięcie zadania i jego komentarzy |
+
+Statusy przesyła się jako tekst `Todo`, `InProgress` albo `Done`. Odpowiedź zawiera DTO `TaskResponse`, bez nawigacji do projektu i komentarzy. Błędne dane zwracają `400`, brak rekordu `404`, a naruszenie reguły `409`. Utworzenie zadania zwraca `201` z adresem w nagłówku Location, a usunięcie `204`.
+
+Po uruchomieniu otwórz w przeglądarce `http://127.0.0.1:5182/tasks`. Dokładne kroki sprawdzania zmian statusu są w [instrukcji Tematu 4](laboratoria/04-uslugi-i-di/SPRAWDZENIE.md). API działa lokalnie i na tym etapie nie ma logowania użytkowników.
+
+Weryfikacjia z 28 listopada 2026 obejmowała kompilację Release bez błędów i ostrzeżeń, zachowanie CRUD, 39 sprawdzeń usług, DI i strategii oraz 21 odpowiedzi HTTP. Bazę do prób HTTP utworzono osobno.
 
 ## Demonstracja CRUD
 
@@ -143,3 +193,12 @@ Demonstracja wykonuje cztery zapytania LINQ - wszystkie zadania, zadania `Todo`,
 - [Ćwiczenia utrwalające](laboratoria/03-ef-core-crud/ODPOWIEDZI.md)
 - [Podsumowanie zadania](laboratoria/03-ef-core-crud/PODSUMOWANIE.md)
 - [Pull request](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/4)
+
+## Materiały Tematu 4
+
+- [Ćwiczenie wprowadzające](laboratoria/04-uslugi-i-di/WPROWADZENIE.md)
+- [Ćwiczenia utrwalające](laboratoria/04-uslugi-i-di/ODPOWIEDZI.md)
+- [Podsumowanie zadania](laboratoria/04-uslugi-i-di/PODSUMOWANIE.md)
+- [Jak sprawdzić działanie](laboratoria/04-uslugi-i-di/SPRAWDZENIE.md)
+- [Przykład trzech strategii](laboratoria/04-uslugi-i-di/StrategyDemo/Program.cs)
+- [Pull request](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/5)
