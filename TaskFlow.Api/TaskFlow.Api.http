@@ -1,2 +1,54 @@
-GET http://127.0.0.1:5182/
+@baseUrl = http://127.0.0.1:5182
+@taskId = 0
+
+GET {{baseUrl}}/
 Accept: application/json
+
+### Lista z filtrem
+GET {{baseUrl}}/api/tasks?status=Todo&projectId=1&orderByDueDate=true
+
+### Utworzenie zadania
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Sprawdzenie API",
+  "description": "Zadanie z pliku HTTP",
+  "projectId": 1,
+  "dueDate": "2026-12-05T12:00:00Z"
+}
+
+### Po POST wpisz otrzymane id w taskId na początku pliku
+GET {{baseUrl}}/api/tasks/{{taskId}}
+
+### Pełna zmiana danych zadania
+PUT {{baseUrl}}/api/tasks/{{taskId}}
+Content-Type: application/json
+
+{
+  "title": "Zmienione zadanie",
+  "description": null,
+  "status": "InProgress",
+  "projectId": 1,
+  "dueDate": null
+}
+
+### Zakończenie zadania
+PATCH {{baseUrl}}/api/tasks/{{taskId}}/status
+Content-Type: application/json
+
+{
+  "status": "Done"
+}
+
+### Jawne ponowne otwarcie
+POST {{baseUrl}}/api/tasks/{{taskId}}/reopen
+
+### Usunięcie własnego zadania
+DELETE {{baseUrl}}/api/tasks/{{taskId}}
+
+### Te same odczyty przez kontroler
+GET {{baseUrl}}/api/controller/tasks?status=Todo&projectId=1
+
+###
+GET {{baseUrl}}/api/controller/tasks/1
