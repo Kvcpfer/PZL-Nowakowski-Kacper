@@ -1,14 +1,21 @@
 @baseUrl = http://127.0.0.1:5182
 @taskId = 0
+@token = TOKEN_Z_LOKALNEGO_PLIKU
 
-GET {{baseUrl}}/
+GET {{baseUrl}}/api/health
 Accept: application/json
+
+### Tożsamość z poprawnego JWT
+GET {{baseUrl}}/api/me
+Authorization: Bearer {{token}}
 
 ### Lista z filtrem
 GET {{baseUrl}}/api/tasks?status=Todo&projectId=1&orderByDueDate=true
+Authorization: Bearer {{token}}
 
 ### Utworzenie zadania
 POST {{baseUrl}}/api/tasks
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -20,9 +27,11 @@ Content-Type: application/json
 
 ### Po POST wpisz otrzymane id w taskId na początku pliku
 GET {{baseUrl}}/api/tasks/{{taskId}}
+Authorization: Bearer {{token}}
 
 ### Pełna zmiana danych zadania
 PUT {{baseUrl}}/api/tasks/{{taskId}}
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -35,6 +44,7 @@ Content-Type: application/json
 
 ### Zakończenie zadania
 PATCH {{baseUrl}}/api/tasks/{{taskId}}/status
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -43,12 +53,16 @@ Content-Type: application/json
 
 ### Jawne ponowne otwarcie
 POST {{baseUrl}}/api/tasks/{{taskId}}/reopen
+Authorization: Bearer {{token}}
 
 ### Usunięcie własnego zadania
 DELETE {{baseUrl}}/api/tasks/{{taskId}}
+Authorization: Bearer {{token}}
 
 ### Te same odczyty przez kontroler
 GET {{baseUrl}}/api/controller/tasks?status=Todo&projectId=1
+Authorization: Bearer {{token}}
 
 ###
 GET {{baseUrl}}/api/controller/tasks/1
+Authorization: Bearer {{token}}

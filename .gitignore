@@ -21,3 +21,4 @@ appsettings.Local.json
 *.key
 TestResults/
 coverage/
+.local/

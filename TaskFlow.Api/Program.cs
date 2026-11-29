@@ -1,7 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using System.Security.Claims;
 using System.Text.Json.Serialization;
 using TaskFlow.Api.Data;
+using TaskFlow.Api.Documentation;
+using TaskFlow.Api.Dtos;
 using TaskFlow.Api.Endpoints;
+using TaskFlow.Api.Security;
 using TaskFlow.Api.Services;
 using TaskFlow.Api.Services.Priority;
 
@@ -15,6 +20,17 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.AddControllers().AddJsonOptions(options =>
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
+builder.Services.AddTaskFlowOpenApi();
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+{
+    options.MapInboundClaims = false;
+    options.TokenValidationParameters.NameClaimType = "unique_name";
+    options.TokenValidationParameters.RoleClaimType = "role";
+    options.TokenValidationParameters.ClockSkew = TimeSpan.FromSeconds(30);
+});
+builder.Services.AddAuthorization(options =>
+    options.AddPolicy(AuthPolicies.CanWriteTasks, policy =>
+        policy.RequireAuthenticatedUser().RequireClaim("permission", "tasks.write")));
 
 var app = builder.Build();
 
@@ -31,11 +47,27 @@ await using (var scope = app.Services.CreateAsyncScope())
     }
 }
 
-app.MapGet("/", () => new
+app.UseAuthentication();
+app.UseAuthorization();
+
+if (app.Environment.IsDevelopment())
 {
-    application = "TaskFlow",
-    status = "ok"
-});
+    app.MapOpenApi();
+    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "TaskFlow API"));
+}
+
+app.MapGet("/", () => new HealthResponse("TaskFlow", "ok"))
+    .AllowAnonymous().ExcludeFromDescription();
+app.MapGet("/api/health", () => new HealthResponse("TaskFlow", "ok"))
+    .AllowAnonymous().WithTags("Stan aplikacji").WithSummary("Sprawdź działanie aplikacji")
+    .WithDescription("Publiczny endpoint. Nie wymaga tokenu.").Produces<HealthResponse>();
+app.MapGet("/api/me", (ClaimsPrincipal user) => new CurrentUserResponse(
+    user.Identity?.Name, user.FindFirstValue("userId"),
+    user.FindAll("role").Select(claim => claim.Value).ToArray(),
+    user.FindAll("permission").Select(claim => claim.Value).ToArray()))
+    .RequireAuthorization().WithTags("Użytkownik").WithSummary("Odczytaj swoją tożsamość")
+    .WithDescription("Zwraca wybrane claims poprawnie zweryfikowanego JWT.")
+    .Produces<CurrentUserResponse>().Produces(StatusCodes.Status401Unauthorized);
 
 app.MapTaskEndpoints();
 app.MapControllers();
