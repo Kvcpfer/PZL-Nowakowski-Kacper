@@ -22,3 +22,5 @@ appsettings.Local.json
 TestResults/
 coverage/
 .local/
+__pycache__/
+*.pyc
