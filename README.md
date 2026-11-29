@@ -2,7 +2,7 @@
 
 Projekt na laboratoria z programowania zaawansowanego.
 
-TaskFlow służy do organizowania projektów, zadań i komentarzy. Aktualny etap obejmuje zapis w SQLite, usługi aplikacji i pełny CRUD zadań przez HTTP.
+TaskFlow służy do organizowania projektów, zadań i komentarzy. Aktualny etap obejmuje zapis w SQLite, usługi, API zadań oraz dokumentację i kontrolę dostępu przez JWT.
 
 ## Planowane technologie
 
@@ -18,7 +18,7 @@ Kacper Nowakowski. Projekt indywidualny.
 
 ## Status
 
-Temat 5 - Minimal API i kontroler porównawczy. `GET /` potwierdza uruchomienie serwera, a `GET /api/tasks` zwraca zadania. Oba podejścia korzystają z tej samej usługi.
+Temat 6 - OpenAPI, Swagger UI, JWT, role i polityka dostępu. `GET /api/health` działa publicznie. Operacje zadań wymagają tokenu.
 
 ## Uruchomienie
 
@@ -27,6 +27,7 @@ Potrzebujesz .NET SDK 10. Otwórz terminal w katalogu repozytorium i wykonaj pol
 ```bash
 dotnet restore TaskFlow.sln
 dotnet build TaskFlow.sln
+python3 scripts/przygotuj_tokeny.py
 dotnet run --project TaskFlow.Api
 ```
 
@@ -36,7 +37,7 @@ Otwórz `http://127.0.0.1:5182/`. Oczekiwana odpowiedź ma status HTTP 200 i tre
 {"application":"TaskFlow","status":"ok"}
 ```
 
-Na Macu możesz też kliknąć dwukrotnie `Uruchom-TaskFlow.command`. Zatrzymasz aplikację przez Control+C w oknie terminala.
+Na Macu możesz najpierw uruchomić `Przygotuj-tokeny.command`, a następnie `Uruchom-TaskFlow.command`. Dokumentacja jest pod `http://127.0.0.1:5182/swagger`. Aplikację zatrzymasz przez Control+C w oknie terminala.
 
 ## Struktura
 
@@ -69,6 +70,12 @@ TaskFlow.Api/
     TaskEndpoints.cs
   Controllers/
     TasksController.cs
+  Documentation/
+    OpenApiConfiguration.cs
+  Security/
+    AuthPolicies.cs
+scripts/
+  przygotuj_tokeny.py
 laboratoria/
 ```
 
@@ -167,12 +174,14 @@ Lista obsługuje opcjonalne parametry `status`, `projectId` oraz `orderByDueDate
 
 ```http
 GET /api/tasks?status=Todo&projectId=1&orderByDueDate=true
+Authorization: Bearer TOKEN_Z_LOKALNEGO_PLIKU
 ```
 
 Przykładowy request tworzenia wygląda następująco. Nowe zadanie dostaje status Todo. Projekt o numerze 1 jest w danych przykładowych.
 
 ```http
 POST /api/tasks
+Authorization: Bearer TOKEN_Z_LOKALNEGO_PLIKU
 Content-Type: application/json
 
 {
@@ -187,6 +196,7 @@ Content-Type: application/json
 
 ```http
 PUT /api/tasks/3
+Authorization: Bearer TOKEN_Z_LOKALNEGO_PLIKU
 Content-Type: application/json
 
 {
@@ -200,7 +210,7 @@ Content-Type: application/json
 
 `PUT` wymaga tytułu, statusu i identyfikatora projektu. Zastępuje wszystkie edytowalne pola. Pominięty opis i termin zostają ustawione na null. Ponowienie tego samego żądania nie tworzy rekordu i nie zmienia Id ani CreatedAt. Można edytować tytuł zakończonego zadania, zachowując Done, ale jego cofnięcie wymaga jawnego otwarcia.
 
-Statusy przesyła się jako tekst `Todo`, `InProgress` albo `Done`. Odpowiedź zawiera DTO `TaskResponse`, bez nawigacji do projektu i komentarzy. Błędne dane zwracają `400`, brak rekordu `404`, a naruszenie reguły `409`. Utworzenie zadania zwraca `201` z adresem w nagłówku Location, a usunięcie `204`.
+Statusy przesyła się jako tekst `Todo`, `InProgress` albo `Done`. Odpowiedź zawiera DTO `TaskResponse`, bez nawigacji do projektu i komentarzy. Błędne dane zwracają `400`, brak rekordu `404`, a naruszenie reguły `409`. Utworzenie zadania zwraca `201` z adresem w nagłówku Location, a usunięcie `204`. Dla chronionej trasy brak poprawnego JWT daje `401`, a brak uprawnień przy poprawnym tokenie `403`.
 
 Daty odpowiedzi są w UTC z oznaczeniem Z. Termin z przesunięciem strefy jest przeliczany na UTC. Termin bez podanej strefy jest traktowany jako UTC. `Id`, `CreatedAt` i obliczany `Priority` nie należą do DTO wejściowych.
 
@@ -213,9 +223,44 @@ GET /api/controller/tasks/1
 
 Kontroler używa `[ApiController]`, atrybutów tras i constructor injection. Minimal API używa `MapGroup` oraz parametrów endpointu do DI. Każde podejście ma w tym projekcie jeden plik warstwy HTTP, wspólne DTO i wspólną usługę. Kontroler zawiera dwa odczyty, a Minimal API pełny CRUD. Dla obecnej wielkości projektu pozostawiono Minimal API jako główne podejście.
 
-Trasa `/tasks` z Tematu 4 nadal obsługuje te same operacje przez wspólne mapowanie. Dokładne kroki i oczekiwane odpowiedzi są w [instrukcji Tematu 5](laboratoria/05-api/SPRAWDZENIE.md). Przykładowe żądania zapisano też w `TaskFlow.Api/TaskFlow.Api.http`. API działa lokalnie i na tym etapie nie ma logowania użytkowników.
+Trasa `/tasks` z Tematu 4 nadal obsługuje te same operacje przez wspólne mapowanie i ma takie same zabezpieczenia. Przykładowe żądania są w `TaskFlow.Api/TaskFlow.Api.http`. Aktualne kroki uzyskania tokenu i sprawdzenia dostępu są w [instrukcji Tematu 6](laboratoria/06-openapi-i-auth/SPRAWDZENIE.md).
 
 Sprawdznie z 28 listopada 2026 obejmowało kompilację Release bez błędów i ostrzeżeń, zachowanie wcześniejszego CRUD, 63 sprawdzenia usług oraz 91 odpowiedzi HTTP. Porównano dane obu odczytów, filtry, walidację, powtórzenie PUT, daty UTC i regułę Done. Próby HTTP korzystały z osobnego pliku bazy.
+
+## OpenAPI i Swagger UI
+
+W środowisku Development dokument OpenAPI jest pod `/openapi/v1.json`, a interaktywna dokumentacja pod `/swagger`. Generowanie obsługuje `Microsoft.AspNetCore.OpenApi` 10.0.15, a UI `Swashbuckle.AspNetCore.SwaggerUI` 10.0.1.
+
+Dokumentacja pokazuje główne trasy, schematy DTO, wymagane pola, filtry i statusy. Chronione operacje mają oznaczenie Bearer. Dodatkowy opis 401 i 403 wyjaśnia różnicę między błędnym tokenem a brakiem uprawnień. W Production dokumentacja jest wyłączona.
+
+## Uwierzytelnianie i autoryzacja
+
+API korzysta z JWT Bearer. Do lokalnych ćwiczeń tokeny wystawia narzędzie SDK `dotnet user-jwts`. Skrypt `Przygotuj-tokeny.command` albo `python3 scripts/przygotuj_tokeny.py` tworzy trzy osobne profile na 30 minut i zapisuje tokeny w `.local/tokens.json`.
+
+Token jest przesyłany w nagłówku `Authorization: Bearer TOKEN_Z_LOKALNEGO_PLIKU`. W Swaggerze kliknij Authorize, wklej sam token, wybierz Apply credentials i Close. Nie dodawaj słowa Bearer w polu Swaggera. Potem użyj Try it out i Execute.
+
+| Operacja | Dostęp |
+| --- | --- |
+| GET /api/health i GET / | Anonimowy |
+| GET /api/tasks, GET po ID i POST /api/tasks | Poprawny JWT |
+| GET /api/controller/tasks i GET po ID | Poprawny JWT |
+| GET /api/me | Poprawny JWT, odczyt wybranych claims |
+| PUT zadania, PATCH statusu, POST reopen | Polityka CanWriteTasks |
+| DELETE zadania | Rola Manager lub Admin |
+
+`CanWriteTasks` wymaga uwierzytelnienia i claim `permission` o wartości `tasks.write`. Samo posiadanie roli Manager nie zastępuje claim. `userId` identyfikuje użytkownika w `/api/me`, a `unique_name` określa nazwę. Rola jest odczytywana z claim `role`.
+
+| Profil lokalny | Rola | permission=tasks.write | Typowe użycie |
+| --- | --- | --- | --- |
+| User | User | Nie | Odczyt i utworzenie zadania |
+| Manager | Manager | Tak | Edycja i usuwanie zadań |
+| Admin | Admin | Tak | Pełen zakres operacji tego etapu |
+
+Model dotyczy wspólnego zbioru zadań. Własność pojedynczego zadania nie jest jeszcze powiązana z kontem. Role i claims są sprawdzane przez serwer po weryfikacji podpisu, issuer, audience i ważności tokenu.
+
+Klucz podpisujący jest w user-secrets w profilu dewelopera, poza repozytorium. `.local` jest ignorowane przez Git, a plik tokenów ma uprawnienia 600. W konfiguracji Development są tylko publiczne wartości issuer i audience. To lokalny model testowy. Wdrożenie wymaga podłączenia docelowego dostawcy tożsamości i konfiguracji środowiska.
+
+Weryfikacja z 29 listopada 2026 potwierdziła 91 wcześniejszych prób HTTP z tokenem Manager, 61 prób dostępu i dokumentacji oraz 7 odpowiedzi w Production. Sprawdzono role, politykę, brak i wygaśnięcie tokenu, błędny podpis, issuer, audience oraz Swagger UI. Konfiugracja nie wymagała nowej migracji.
 
 ## Demonstracja CRUD
 
@@ -264,3 +309,11 @@ Demonstracja wykonuje cztery zapytania LINQ - wszystkie zadania, zadania `Todo`,
 - [Podsumowanie zadania](laboratoria/05-api/PODSUMOWANIE.md)
 - [Jak sprawdzić API](laboratoria/05-api/SPRAWDZENIE.md)
 - [Pull request](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/6)
+
+## Materiały Tematu 6
+
+- [Ćwiczenie wprowadzające](laboratoria/06-openapi-i-auth/WPROWADZENIE.md)
+- [Ćwiczenia utrwalające](laboratoria/06-openapi-i-auth/ODPOWIEDZI.md)
+- [Podsumowanie zadania](laboratoria/06-openapi-i-auth/PODSUMOWANIE.md)
+- [Tokeny i sprawdzanie dostępu](laboratoria/06-openapi-i-auth/SPRAWDZENIE.md)
+- [Pull request](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/7)
