@@ -11,11 +11,13 @@ public class TaskService : ITaskService
 {
     private readonly AppDbContext _context;
     private readonly ITaskPriorityStrategy _priorityStrategy;
+    private readonly ILogger<TaskService> _logger;
 
-    public TaskService(AppDbContext context, ITaskPriorityStrategy priorityStrategy)
+    public TaskService(AppDbContext context, ITaskPriorityStrategy priorityStrategy, ILogger<TaskService> logger)
     {
         _context = context;
         _priorityStrategy = priorityStrategy;
+        _logger = logger;
     }
 
     public async Task<TaskResponse?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
@@ -46,13 +48,13 @@ public class TaskService : ITaskService
     {
         var error = ValidateDetails(request.Title, request.Description, request.ProjectId);
         if (error is not null)
-            return new(TaskServiceOutcome.Invalid, Error: error);
+            return new(TaskServiceOutcome.Invalid, Error: error, ErrorCode: "INVALID_TASK_DATA");
 
         var project = await _context.Projects.FindAsync([request.ProjectId], cancellationToken);
         if (project is null)
-            return new(TaskServiceOutcome.NotFound, Error: "Nie znaleziono projektu.");
+            return new(TaskServiceOutcome.NotFound, Error: "Nie znaleziono projektu.", ErrorCode: "PROJECT_NOT_FOUND");
         if (project.IsArchived)
-            return new(TaskServiceOutcome.Conflict, Error: "Nie można dodać zadania do archiwalnego projektu.");
+            return new(TaskServiceOutcome.Conflict, Error: "Nie można dodać zadania do archiwalnego projektu.", ErrorCode: "PROJECT_ARCHIVED");
 
         var task = new TaskItem
         {
@@ -64,6 +66,7 @@ public class TaskService : ITaskService
         };
         _context.Tasks.Add(task);
         await _context.SaveChangesAsync(cancellationToken);
+        _logger.LogInformation("Utworzono zadanie {TaskId} w projekcie {ProjectId}", task.Id, task.ProjectId);
         return new(TaskServiceOutcome.Success, ToResponse(task));
     }
 
@@ -71,22 +74,23 @@ public class TaskService : ITaskService
     {
         var error = ValidateDetails(request.Title, request.Description, request.ProjectId);
         if (error is not null)
-            return new(TaskServiceOutcome.Invalid, Error: error);
+            return new(TaskServiceOutcome.Invalid, Error: error, ErrorCode: "INVALID_TASK_DATA");
         if (!Enum.IsDefined(request.Status))
-            return new(TaskServiceOutcome.Invalid, Error: "Nieprawidłowy status zadania.");
+            return new(TaskServiceOutcome.Invalid, Error: "Nieprawidłowy status zadania.", ErrorCode: "INVALID_TASK_STATUS");
 
         var task = await _context.Tasks.FindAsync([id], cancellationToken);
         if (task is null)
-            return new(TaskServiceOutcome.NotFound, Error: "Nie znaleziono zadania.");
+            return new(TaskServiceOutcome.NotFound, Error: "Nie znaleziono zadania.", ErrorCode: "TASK_NOT_FOUND");
         if (RequiresReopening(task, request.Status))
-            return new(TaskServiceOutcome.Conflict, Error: "Użyj osobnej operacji ponownego otwarcia zadania.");
+            return CompletedTaskConflict(id);
 
         var project = await _context.Projects.FindAsync([request.ProjectId], cancellationToken);
         if (project is null)
-            return new(TaskServiceOutcome.NotFound, Error: "Nie znaleziono projektu.");
+            return new(TaskServiceOutcome.NotFound, Error: "Nie znaleziono projektu.", ErrorCode: "PROJECT_NOT_FOUND");
         if (project.IsArchived)
-            return new(TaskServiceOutcome.Conflict, Error: "Nie można zapisać zadania w archiwalnym projekcie.");
+            return new(TaskServiceOutcome.Conflict, Error: "Nie można zapisać zadania w archiwalnym projekcie.", ErrorCode: "PROJECT_ARCHIVED");
 
+        var previousStatus = task.Status;
         task.Title = request.Title.Trim();
         task.Description = request.Description;
         task.DueDate = request.DueDate is DateTime dueDate ? AsUtc(dueDate) : null;
@@ -94,22 +98,25 @@ public class TaskService : ITaskService
         task.ProjectId = project.Id;
         task.Project = project;
         await _context.SaveChangesAsync(cancellationToken);
+        LogStatusChange(task, previousStatus);
         return new(TaskServiceOutcome.Success, ToResponse(task));
     }
 
     public async Task<TaskServiceResult> ChangeStatusAsync(int id, TaskStatus status, CancellationToken cancellationToken = default)
     {
         if (!Enum.IsDefined(status))
-            return new(TaskServiceOutcome.Invalid, Error: "Nieprawidłowy status zadania.");
+            return new(TaskServiceOutcome.Invalid, Error: "Nieprawidłowy status zadania.", ErrorCode: "INVALID_TASK_STATUS");
 
         var task = await _context.Tasks.FindAsync([id], cancellationToken);
         if (task is null)
-            return new(TaskServiceOutcome.NotFound, Error: "Nie znaleziono zadania.");
+            return new(TaskServiceOutcome.NotFound, Error: "Nie znaleziono zadania.", ErrorCode: "TASK_NOT_FOUND");
         if (RequiresReopening(task, status))
-            return new(TaskServiceOutcome.Conflict, Error: "Użyj osobnej operacji ponownego otwarcia zadania.");
+            return CompletedTaskConflict(id);
 
+        var previousStatus = task.Status;
         task.Status = status;
         await _context.SaveChangesAsync(cancellationToken);
+        LogStatusChange(task, previousStatus);
         return new(TaskServiceOutcome.Success, ToResponse(task));
     }
 
@@ -117,12 +124,14 @@ public class TaskService : ITaskService
     {
         var task = await _context.Tasks.FindAsync([id], cancellationToken);
         if (task is null)
-            return new(TaskServiceOutcome.NotFound, Error: "Nie znaleziono zadania.");
+            return new(TaskServiceOutcome.NotFound, Error: "Nie znaleziono zadania.", ErrorCode: "TASK_NOT_FOUND");
         if (task.Status != TaskStatus.Done)
-            return new(TaskServiceOutcome.Conflict, Error: "Ponownie otworzyć można tylko zakończone zadanie.");
+            return new(TaskServiceOutcome.Conflict, Error: "Ponownie otworzyć można tylko zakończone zadanie.", ErrorCode: "TASK_NOT_COMPLETED");
 
+        var previousStatus = task.Status;
         task.Status = TaskStatus.Todo;
         await _context.SaveChangesAsync(cancellationToken);
+        LogStatusChange(task, previousStatus);
         return new(TaskServiceOutcome.Success, ToResponse(task));
     }
 
@@ -134,7 +143,23 @@ public class TaskService : ITaskService
 
         _context.Tasks.Remove(task);
         await _context.SaveChangesAsync(cancellationToken);
+        _logger.LogInformation("Usunięto zadanie {TaskId}", id);
         return true;
+    }
+
+    private TaskServiceResult CompletedTaskConflict(int id)
+    {
+        _logger.LogWarning("Odrzucono zmianę zakończonego zadania {TaskId}, kod {ErrorCode}",
+            id, "TASK_ALREADY_COMPLETED");
+        return new(TaskServiceOutcome.Conflict,
+            Error: "Użyj osobnej operacji ponownego otwarcia zadania.", ErrorCode: "TASK_ALREADY_COMPLETED");
+    }
+
+    private void LogStatusChange(TaskItem task, TaskStatus previousStatus)
+    {
+        if (task.Status != previousStatus)
+            _logger.LogInformation("Zmieniono status zadania {TaskId} z {PreviousStatus} na {Status}",
+                task.Id, previousStatus, task.Status);
     }
 
     private TaskResponse ToResponse(TaskItem task)

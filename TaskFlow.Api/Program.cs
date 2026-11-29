@@ -1,16 +1,25 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using System.Text.Json.Serialization;
 using TaskFlow.Api.Data;
 using TaskFlow.Api.Documentation;
 using TaskFlow.Api.Dtos;
 using TaskFlow.Api.Endpoints;
+using TaskFlow.Api.Errors;
 using TaskFlow.Api.Security;
 using TaskFlow.Api.Services;
 using TaskFlow.Api.Services.Priority;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Logging.ClearProviders();
+builder.Logging.AddJsonConsole(options => options.IncludeScopes = true);
+builder.Services.AddProblemDetails(options =>
+    options.CustomizeProblemDetails = context =>
+        context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier);
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("TaskFlow")));
@@ -20,10 +29,17 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.AddControllers().AddJsonOptions(options =>
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    options.SuppressMapClientErrors = true;
+    options.InvalidModelStateResponseFactory = context =>
+        ApiProblems.ForController(context.HttpContext, 400);
+});
 builder.Services.AddTaskFlowOpenApi();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
 {
     options.MapInboundClaims = false;
+    options.IncludeErrorDetails = false;
     options.TokenValidationParameters.NameClaimType = "unique_name";
     options.TokenValidationParameters.RoleClaimType = "role";
     options.TokenValidationParameters.ClockSkew = TimeSpan.FromSeconds(30);
@@ -47,6 +63,11 @@ await using (var scope = app.Services.CreateAsyncScope())
     }
 }
 
+app.UseMiddleware<RequestLoggingMiddleware>();
+app.UseExceptionHandler();
+app.UseStatusCodePages(context =>
+    ApiProblems.Result(context.HttpContext, context.HttpContext.Response.StatusCode)
+        .ExecuteAsync(context.HttpContext));
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -67,9 +88,10 @@ app.MapGet("/api/me", (ClaimsPrincipal user) => new CurrentUserResponse(
     user.FindAll("permission").Select(claim => claim.Value).ToArray()))
     .RequireAuthorization().WithTags("Użytkownik").WithSummary("Odczytaj swoją tożsamość")
     .WithDescription("Zwraca wybrane claims poprawnie zweryfikowanego JWT.")
-    .Produces<CurrentUserResponse>().Produces(StatusCodes.Status401Unauthorized);
+    .Produces<CurrentUserResponse>().ProducesProblem(StatusCodes.Status401Unauthorized);
 
 app.MapTaskEndpoints();
+app.MapErrorDemo();
 app.MapControllers();
 
 app.Run();

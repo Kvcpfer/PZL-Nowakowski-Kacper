@@ -13,4 +13,5 @@ public enum TaskServiceOutcome
 public record TaskServiceResult(
     TaskServiceOutcome Outcome,
     TaskResponse? Task = null,
-    string? Error = null);
+    string? Error = null,
+    string? ErrorCode = null);

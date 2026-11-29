@@ -2,7 +2,7 @@
 
 Projekt na laboratoria z programowania zaawansowanego.
 
-TaskFlow służy do organizowania projektów, zadań i komentarzy. Aktualny etap obejmuje zapis w SQLite, usługi, API zadań oraz dokumentację i kontrolę dostępu przez JWT.
+TaskFlow służy do organizowania projektów, zadań i komentarzy. Aktualny etap obejmuje zapis w SQLite, usługi, API zadań, JWT oraz wspólną obsługę błędów i logowanie.
 
 ## Planowane technologie
 
@@ -18,7 +18,7 @@ Kacper Nowakowski. Projekt indywidualny.
 
 ## Status
 
-Temat 6 - OpenAPI, Swagger UI, JWT, role i polityka dostępu. `GET /api/health` działa publicznie. Operacje zadań wymagają tokenu.
+Temat 7 - Problem Details, globalna obsługa wyjątków, logi JSON i traceId. `GET /api/health` działa publicznie. Operacje zadań wymagają tokenu.
 
 ## Uruchomienie
 
@@ -68,6 +68,11 @@ TaskFlow.Api/
     Priority/
   Endpoints/
     TaskEndpoints.cs
+    DiagnosticEndpoints.cs
+  Errors/
+    ApiProblems.cs
+    ApiExceptionHandler.cs
+    RequestLoggingMiddleware.cs
   Controllers/
     TasksController.cs
   Documentation/
@@ -262,6 +267,45 @@ Klucz podpisujący jest w user-secrets w profilu dewelopera, poza repozytorium. 
 
 Weryfikacja z 29 listopada 2026 potwierdziła 91 wcześniejszych prób HTTP z tokenem Manager, 61 prób dostępu i dokumentacji oraz 7 odpowiedzi w Production. Sprawdzono role, politykę, brak i wygaśnięcie tokenu, błędny podpis, issuer, audience oraz Swagger UI. Konfiugracja nie wymagała nowej migracji.
 
+## Obsługa błędów i logowanie
+
+Błędy mają Content-Type `application/problem+json`. Wspólna klasa `ApiProblems` tworzy pola type, title, status, detail, instance, errorCode i traceId. Type ma postać `urn:taskflow:error:KOD_BLEDU`, a instance zawiera ścieżkę bez query string. ErrorCode pozwala klientowi rozpoznać rodzaj problemu bez analizowania polskiego opisu.
+
+| Status | errorCode | Przykład |
+| --- | --- | --- |
+| 400 | INVALID_REQUEST | Pusty request, błędny JSON lub format parametru |
+| 400 | INVALID_TASK_DATA | Niepoprawny tytuł, opis albo projectId w DTO |
+| 400 | INVALID_TASK_STATUS / INVALID_PROJECT_ID | Niepoprawny filtr w Minimal API |
+| 401 | UNAUTHORIZED | Brak ważnego JWT |
+| 403 | FORBIDDEN | Brak roli lub claim |
+| 404 | TASK_NOT_FOUND / PROJECT_NOT_FOUND | Brak zasobu |
+| 404 | ENDPOINT_NOT_FOUND | Brak trasy |
+| 405 | METHOD_NOT_ALLOWED | Niewłaściwa metoda HTTP |
+| 409 | TASK_ALREADY_COMPLETED | Próba cofnięcia zakończonego zadania |
+| 409 | TASK_NOT_COMPLETED | Reopen dla zadania, które nie jest Done |
+| 409 | PROJECT_ARCHIVED | Zapis w archiwalnym projekcie |
+| 413 | PAYLOAD_TOO_LARGE | Zbyt duży request obsłużony w potoku aplikacji |
+| 415 | UNSUPPORTED_MEDIA_TYPE | Body ma niewłaściwy Content-Type |
+| 500 | INTERNAL_ERROR | Nieoczekiwany wyjątek |
+
+`ApiExceptionHandler` obsługuje wyjątki z potoku HTTP centralnie przez `UseExceptionHandler`. `BadHttpRequestException` zachowuje status błędnego żądania, a pozostałe wyjątki dają 500. `ThrowOnBadRequest=true` kieruje błędy bindowania Minimal API do tego handlera także w Production. Walidacja kontrolera używa tego samego formatu. Puste odpowiedzi błędów, np. 401, uzupełnia `UseStatusCodePages`. Oczekiwane błędy biznesowe pozostają wynikami usługi.
+
+Każde żądanie ma identyfikator `HttpContext.TraceIdentifier`. Ten sam identyfikator jest w Problem Details, nagłówku `X-Trace-Id` i scope logu jako TraceId. Middleware zapisuje metodę, wzorzec trasy, status, errorCode i czas obsługi. Klient może podać traceId, aby znaleźć odpowiadający mu wpis.
+
+Logi konsoli są w JSON. `ILogger<TaskService>` zapisuje udane operacje na poziomie Information. Zmiana statusu ma pola TaskId, PreviousStatus i Status. Odrzucenie cofnięcia Done jest Warning. Handler zapisuje błędne żądanie jako Warning, a nieoczekiwany wyjątek jako Error z polami ExceptionType, TraceId i StackTrace. Mechanizm korzysta z [IExceptionHandler w ASP.NET Core 10](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling?view=aspnetcore-10.0#iexceptionhandler). Obsłużony wyjątek nie jest ponownie logowany przez domyślną diagnostykę frameworka.
+
+Publiczne 500 zawiera ogólny komunikat. Nie zwracamy stosu, SQL, nazwy serwera ani treści wyjątku. Własne logi pomijają body, query string, nagłówki Authorization, tytuły i opisy zadań oraz Exception.Message. Surowe logi EF Core są wyłączone w appsettings, aby treść wyjątku z bazy nie omijała tego mechanizmu. Błąd jest nadal widoczny w bezpiecznym logu handlera. Nie włączamy EnableSensitiveDataLogging. Dostęp do logów należy ograniczyć do osób diagnozujących aplikację, a przy wdrożeniu ustalić czas ich przechowywania.
+
+Kontrolowany test 500 włącza się poleceniem `dotnet run --project TaskFlow.Api -- --ErrorDemo=true`. GET `/api/diagnostics/error` wymaga roli Admin i jest rejestrowany tylko w Development z tą opcją. Nie działa w Production nawet z flagą. Po zwykłym starcie trasa nie istnieje.
+
+Przy działającym API z ErrorDemo i świeżych lokalnych tokenach uruchom:
+
+```bash
+python3 laboratoria/07-bledy-i-logowanie/sprawdz_bledy.py
+```
+
+Skrypt sprawdza 34 odpowiedzi i sprząta własne zadanie. [Instrukcja krok po kroku](laboratoria/07-bledy-i-logowanie/SPRAWDZENIE.md) opisuje również analizę logu. Nie zmieniono modelu bazy ani zasad autoryzacji z Tematu 6.
+
 ## Demonstracja CRUD
 
 ```bash
@@ -317,3 +361,12 @@ Demonstracja wykonuje cztery zapytania LINQ - wszystkie zadania, zadania `Todo`,
 - [Podsumowanie zadania](laboratoria/06-openapi-i-auth/PODSUMOWANIE.md)
 - [Tokeny i sprawdzanie dostępu](laboratoria/06-openapi-i-auth/SPRAWDZENIE.md)
 - [Pull request](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/7)
+
+## Materiały Tematu 7
+
+- [Ćwiczenie wprowadzające](laboratoria/07-bledy-i-logowanie/WPROWADZENIE.md)
+- [Ćwiczenia utrwalające](laboratoria/07-bledy-i-logowanie/ODPOWIEDZI.md)
+- [Podsumowanie zadania](laboratoria/07-bledy-i-logowanie/PODSUMOWANIE.md)
+- [Jak sprawdzić błędy i logi](laboratoria/07-bledy-i-logowanie/SPRAWDZENIE.md)
+- [Skrypt sprawdzający](laboratoria/07-bledy-i-logowanie/sprawdz_bledy.py)
+- [Pull request](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/8)
