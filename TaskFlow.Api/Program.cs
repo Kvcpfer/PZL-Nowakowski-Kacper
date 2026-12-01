@@ -8,6 +8,7 @@ using TaskFlow.Api.Documentation;
 using TaskFlow.Api.Dtos;
 using TaskFlow.Api.Endpoints;
 using TaskFlow.Api.Errors;
+using TaskFlow.Api.Integrations.Calendar;
 using TaskFlow.Api.Security;
 using TaskFlow.Api.Services;
 using TaskFlow.Api.Services.Priority;
@@ -36,6 +37,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
         ApiProblems.ForController(context.HttpContext, 400);
 });
 builder.Services.AddTaskFlowOpenApi();
+builder.Services.AddCalendarIntegration(builder.Configuration);
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
 {
     options.MapInboundClaims = false;
@@ -91,6 +93,7 @@ app.MapGet("/api/me", (ClaimsPrincipal user) => new CurrentUserResponse(
     .Produces<CurrentUserResponse>().ProducesProblem(StatusCodes.Status401Unauthorized);
 
 app.MapTaskEndpoints();
+app.MapCalendarEndpoints();
 app.MapErrorDemo();
 app.MapControllers();
 
