@@ -18,6 +18,9 @@ public static class ApiProblems
             413 => ("Content Too Large", "PAYLOAD_TOO_LARGE", "Przesłane dane są zbyt duże."),
             415 => ("Unsupported Media Type", "UNSUPPORTED_MEDIA_TYPE", "Przekaż dane jako application/json."),
             500 => ("Internal Server Error", "INTERNAL_ERROR", "Nie udało się przetworzyć żądania. Podaj traceId przy zgłoszeniu błędu."),
+            502 => ("Bad Gateway", "UPSTREAM_INVALID_RESPONSE", "Kalendarz zwrócił niepoprawną odpowiedź."),
+            503 => ("Service Unavailable", "CALENDAR_UNAVAILABLE", "Kalendarz jest chwilowo niedostępny. Spróbuj później."),
+            504 => ("Gateway Timeout", "CALENDAR_TIMEOUT", "Przekroczono czas oczekiwania na kalendarz."),
             _ => ("HTTP Error", "HTTP_ERROR", "Żądanie nie zostało wykonane.")
         };
         errorCode ??= code;
