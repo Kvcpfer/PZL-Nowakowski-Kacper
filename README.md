@@ -18,7 +18,7 @@ Kacper Nowakowski. Projekt indywidualny.
 
 ## Status
 
-Temat 8 - asynchroniczna integracja kalendarza, typed client, mock HTTP i stub. `GET /api/health` działa publicznie. Operacje zadań wymagają tokenu.
+Temat 9 - testy jednostkowe, usługi na SQLite i testy API w izolowanym hoście. `GET /api/health` działa publicznie. Operacje zadań wymagają tokenu.
 
 ## Uruchomienie
 
@@ -43,6 +43,11 @@ Na Macu możesz najpierw uruchomić `Przygotuj-tokeny.command`, a następnie `Ur
 
 ```text
 TaskFlow.sln
+TaskFlow.Tests/
+  Unit/
+  Services/
+  Api/
+  Support/
 TaskFlow.Api/
   Program.cs
   appsettings.json
@@ -368,6 +373,48 @@ python3 laboratoria/08-integracja/sprawdz_integracje.py
 
 Skrypt sam zarządza mockiem HTTP. Wykonuje 35 żądań, sprawdza sukces, awarie, timeout także podczas odbioru body, brak retry i nieprzekazywanie JWT. Na końcu usuwa własne zadania. [Instrukcja krok po kroku](laboratoria/08-integracja/SPRAWDZENIE.md) opisuje również Swagger i tryb Stub.
 
+## Testy
+
+Projekt TaskFlow.Tests jest częścią solution. Używa xUnit 2.9.3, Microsoft.NET.Test.Sdk 17.14.1 i Microsoft.AspNetCore.Mvc.Testing 10.0.15. Testy mają układ Arrange, Act, Assert: przygotowanie, wywołanie i sprawdzenie wyniku. Sekcje są oddzielone pustymi liniami. Jeden zestaw danych Theory oznacza jeden przypadek testowy.
+
+```bash
+dotnet test TaskFlow.sln -c Release
+```
+
+Polecenie uruchamia 48 przypadków. Nie wymaga ręcznego startu aplikacji, Dockera, serwera kalendarza ani tokenów. Pierwsze pobranie pakietów odbywa się przez NuGet. Same testy nie wywołują prawdziwego API zewnętrznego.
+
+| Grupa / filtr | Liczba | Zakres |
+| --- | --- | --- |
+| Category=Unit | 14 | Priorytety i CalendarService z fake, bez bazy |
+| Category=Service | 13 | TaskService razem z SQLite w pamięci |
+| Category=Api | 21 | Potok HTTP aplikacji przez WebApplicationFactory |
+
+Przykład uruchomienia jednej grupy:
+
+```bash
+dotnet test TaskFlow.sln -c Release --filter "Category=Unit"
+```
+
+Unit sprawdza granice priorytetu przy stałym czasie, zadanie bez terminu i Done. CalendarServiceTests podstawia FakeTaskService oraz FakeExternalCalendarClient. Sprawdza święto, zwykłą datę, brak zadania lub terminu, przekazanie CancellationToken i błąd kalendarza. Te testy nie używają EF Core.
+
+Testy Service uruchamiają prawdziwy SQLite :memory: z kluczami obcymi i tą samą migracją. Są testami współpracy usługi z bazą. Obejmują tworzenie, tytuł o długości 0/1/120/121 znaków, brak i archiwizację projektu, Todo -> Done, konflikt przy cofaniu Done także przez aktualizację, reopen i kaskadowe usunięcie komentarzy.
+
+Testy API korzystają z WebApplicationFactory<Program> i TestServer w środowisku Testing. Każdy test tworzy nową fabrykę z osobnym otwartym połączeniem SQLite :memory:. Fabryka podmienia konfigurację DbContext przed migracją i startem żądań. Zamykanie fabryki usuwa jej bazę. Osobny test potwierdza, że zapis w jednym hoście nie jest widoczny w drugim. Sposób konfiguracji opisuje [dokumentacja Microsoft](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0).
+
+API jest testowane dla 200 z DTO, 201 z Location, 400, 404, 409 oraz autoryzacji 401/403. Sprawdzany jest zapis danych i brak zmian po odrzuceniu operacji. Problem Details musi zawierać właściwy status, errorCode, type, title, detail i traceId zgodne z X-Trace-Id. Awarie kalendarza obejmują 502/503/504 i bezpieczne 500 przy nieoczekiwanym wyjątku.
+
+FakeExternalCalendarClient jest rejestrowany w testowym DI. Kontroluje dane i błędy, liczy wywołania oraz zapisuje przekazany token. TestAuthHandler tworzy testowe tożsamości na potrzeby sprawdzania ról i claims. Jest częścią projektu testowego. Główna aplikacja nadal korzysta z JWT. Sprawdzono User, Manager, Admin i brak użytkownika oraz politykę tasks.write niezależnie od roli. Dodatkowy test z rzeczywistym Bearer odrzuca błędny token pomimo nagłówków testowych. Pełne próby podpisu i ważności JWT wykonano w Temacie 6.
+
+Dane i zależności są tworzone osobno dla każdego testu. Testy nie korzystają z taskflow.db ani user-secrets. Zegar w testach priorytetu jest stały. Obiekty hosta, klienta i bazy są zamykane po sprawdzeniu.
+
+Raport TRX można zapisać lokalnie:
+
+```bash
+dotnet test TaskFlow.sln -c Release --logger "trx;LogFileName=temat-9.trx" --results-directory .local/test-results
+```
+
+[Wynik wykonania](laboratoria/09-testy/WYNIK.md) zawiera rezultat dwóch uruchomień 48/48 i potwierdzenie, że pliki bazy aplikacji nie zostały zmienione. [Instrukcja krok po kroku](laboratoria/09-testy/SPRAWDZENIE.md) wyjaśnia grupy testów i przykład AAA.
+
 ## Demonstracja CRUD
 
 ```bash
@@ -442,3 +489,12 @@ Demonstracja wykonuje cztery zapytania LINQ - wszystkie zadania, zadania `Todo`,
 - [Mock HTTP](laboratoria/08-integracja/mock_calendar.py)
 - [Skrypt sprawdzający](laboratoria/08-integracja/sprawdz_integracje.py)
 - [Pull request](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/9)
+
+## Materiały Tematu 9
+
+- [Ćwiczenie wprowadzające](laboratoria/09-testy/WPROWADZENIE.md)
+- [Ćwiczenia utrwalające](laboratoria/09-testy/ODPOWIEDZI.md)
+- [Podsumowanie scenariuszy](laboratoria/09-testy/PODSUMOWANIE.md)
+- [Uruchomienie krok po kroku](laboratoria/09-testy/SPRAWDZENIE.md)
+- [Wynik wykonania](laboratoria/09-testy/WYNIK.md)
+- [Pull request](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/10)
