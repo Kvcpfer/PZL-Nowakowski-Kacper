@@ -2,7 +2,7 @@
 
 Projekt na laboratoria z programowania zaawansowanego.
 
-TaskFlow służy do organizowania projektów, zadań i komentarzy. Aktualny etap obejmuje zapis w SQLite, usługi, API zadań, JWT oraz wspólną obsługę błędów i logowanie.
+TaskFlow służy do organizowania projektów, zadań i komentarzy. Aktualny etap obejmuje zapis w SQLite, usługi, API zadań, JWT, wspólną obsługę błędów, logowanie i integrację kalendarza.
 
 ## Planowane technologie
 
@@ -18,7 +18,7 @@ Kacper Nowakowski. Projekt indywidualny.
 
 ## Status
 
-Temat 7 - Problem Details, globalna obsługa wyjątków, logi JSON i traceId. `GET /api/health` działa publicznie. Operacje zadań wymagają tokenu.
+Temat 8 - asynchroniczna integracja kalendarza, typed client, mock HTTP i stub. `GET /api/health` działa publicznie. Operacje zadań wymagają tokenu.
 
 ## Uruchomienie
 
@@ -65,6 +65,7 @@ TaskFlow.Api/
     ITaskService.cs
     TaskService.cs
     TaskServiceResult.cs
+    CalendarService.cs
     Priority/
   Endpoints/
     TaskEndpoints.cs
@@ -79,6 +80,8 @@ TaskFlow.Api/
     OpenApiConfiguration.cs
   Security/
     AuthPolicies.cs
+  Integrations/
+    Calendar/
 scripts/
   przygotuj_tokeny.py
 laboratoria/
@@ -306,6 +309,65 @@ python3 laboratoria/07-bledy-i-logowanie/sprawdz_bledy.py
 
 Skrypt sprawdza 34 odpowiedzi i sprząta własne zadanie. [Instrukcja krok po kroku](laboratoria/07-bledy-i-logowanie/SPRAWDZENIE.md) opisuje również analizę logu. Nie zmieniono modelu bazy ani zasad autoryzacji z Tematu 6.
 
+## Integracja z usługą zewnętrzną
+
+GET `/api/tasks/{id}/deadline-info` sprawdza, czy data terminu zadania wypada w święto. Wymaga JWT, odczytuje zadanie przez ITaskService i nie zmienia danych. CalendarService wywołuje IExternalCalendarClient. Brak terminu daje 200 z NoDueDate bez HTTP. Brak zadania daje 404 TASK_NOT_FOUND.
+
+Integracja korzysta z symulowanego API uruchamianego jako osobny proces HTTP. Mock zawiera tylko 1 stycznia i 25 grudnia jako dane testowe. Nie jest pełnym kalendarzem świąt i nie sprawdza weekendów. Nie wymaga konta, prywatnych danych ani internetu.
+
+`IExternalCalendarClient.GetHolidaysAsync` przyjmuje rok, kod kraju i CancellationToken. ExternalCalendarClient jest typed client rejestrowanym przez AddHttpClient, które korzysta z IHttpClientFactory. Factory zarządza handlerami i połączeniami. CalendarService jest Scoped, a klient Transient. Opis mechanizmu jest w [dokumentacji Microsoft](https://learn.microsoft.com/en-us/dotnet/core/extensions/httpclient-factory#typed-clients).
+
+Konfiguracja znajduje się w appsettings.json:
+
+```json
+"ExternalServices": {
+  "Calendar": {
+    "BaseUrl": "http://127.0.0.1:5190/",
+    "TimeoutSeconds": 5,
+    "CountryCode": "PL",
+    "UseStub": false
+  }
+}
+```
+
+BaseUrl musi być adresem HTTP lub HTTPS zakończonym ukośnikiem, bez danych logowania, query string i fragmentu. Timeout ma zakres 1-30 sekund, kod kraju to dwie wielkie litery. Wartości są sprawdzane przy starcie. Zmiany wymagają ponownego uruchomienia. Zmienne środowiskowe mają postać np. `ExternalServices__Calendar__TimeoutSeconds=3`.
+
+Klient wysyła GET `holidays/{year}/{countryCode}` względem BaseAddress. HolidayApiResponse opisuje pola holiday_date, holiday_name i country_code. Jawny mapping na HolidayInfo sprawdza null, format daty yyyy-MM-dd, rok, kraj i nazwę do 200 znaków. Dane nie są dodawane do modelu EF Core. Endpoint zwraca taskId, date, isHoliday, holidayName, countryCode, source i status. Source ma wartość Http albo Stub, a status Checked albo NoDueDate. Date pochodzi z terminu UTC.
+
+CancellationToken przechodzi przez endpoint, CalendarService, klienta, SendAsync i odczyt JSON. SendAsync buforuje odpowiedź, więc timeout obejmuje oczekiwanie na nagłówki i body. Bufor jest ograniczony do 1 MB. Anulowanie użytkownika jest przekazywane dalej jako anulowanie, osobno od timeoutu integracji. Nie użyto .Result, .Wait() ani Task.Run dla operacji HTTP.
+
+| Wynik dostawcy | Odpowiedź TaskFlow |
+| --- | --- |
+| 200, poprawne dane | 200 z informacją o święcie |
+| 200, pusta lista | 200, isHoliday=false |
+| 404 | 404 CALENDAR_NOT_FOUND |
+| 429 | 503 CALENDAR_RATE_LIMITED |
+| 500/503 lub brak połączenia | 503 CALENDAR_UNAVAILABLE |
+| Timeout | 504 CALENDAR_TIMEOUT |
+| Błędny JSON, dane lub nieobsługiwany status | 502 CALENDAR_INVALID_RESPONSE |
+
+CalendarException trafia do wspólnego handlera. Błędy zachowują Problem Details, errorCode i traceId z Tematu 7. Dla 429 opisujemy chwilowe ograniczenie dostawcy. Nie wykonujemy automatycznych retry. W razie awarii kalendarza tworzenie i edycja zadań nadal działają. Klient otrzymuje kontrolowany komunikat o niedostępności sprawdzenia terminu.
+
+ILogger zapisuje operację, status dostawcy, czas i przyczynę błędu. TraceId znajduje się w scope logu. Wyłączono domyślne logi tego HttpClient, bo własne wpisy wystarczają do diagnostyki bez adresów i nagłówków. Klient nie przekazuje JWT użytkownika do kalendarza. Nie loguje body ani treści wyjątków dostawcy. Cookies i automatyczne przekierowania są wyłączone.
+
+Ten dostawca testowy nie używa API key. Jeżeli zostanie zastąpiony usługą wymagającą klucza, klucz należy dodać do user-secrets, zmiennych środowiskowych albo magazynu sekretów i odczytać z konfiguracji klienta. Potrzebny będzie też adapter do formatu wybranego dostawcy. Rzeczywistego klucza nie należy dodawać do appsettings, kodu ani dokumentacji.
+
+Ręczne uruchomienie mocka w drugim terminalu:
+
+```bash
+python3 laboratoria/08-integracja/mock_calendar.py
+```
+
+Przykład awarii: dodaj `--scenario unavailable` albo `--scenario timeout`. Tryb bez HTTP uruchamia się przez `dotnet run --project TaskFlow.Api -- --ExternalServices:Calendar:UseStub=true`. StubExternalCalendarClient zwraca dwa święta z pamięci. Przełączenie jest jawne, a odpowiedź ma Source=Stub.
+
+Przy działającym API na porcie 5182, świeżych tokenach i wolnym porcie 5190 uruchom:
+
+```bash
+python3 laboratoria/08-integracja/sprawdz_integracje.py
+```
+
+Skrypt sam zarządza mockiem HTTP. Wykonuje 35 żądań, sprawdza sukces, awarie, timeout także podczas odbioru body, brak retry i nieprzekazywanie JWT. Na końcu usuwa własne zadania. [Instrukcja krok po kroku](laboratoria/08-integracja/SPRAWDZENIE.md) opisuje również Swagger i tryb Stub.
+
 ## Demonstracja CRUD
 
 ```bash
@@ -370,3 +432,13 @@ Demonstracja wykonuje cztery zapytania LINQ - wszystkie zadania, zadania `Todo`,
 - [Jak sprawdzić błędy i logi](laboratoria/07-bledy-i-logowanie/SPRAWDZENIE.md)
 - [Skrypt sprawdzający](laboratoria/07-bledy-i-logowanie/sprawdz_bledy.py)
 - [Pull request](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/8)
+
+## Materiały Tematu 8
+
+- [Ćwiczenie wprowadzające](laboratoria/08-integracja/WPROWADZENIE.md)
+- [Ćwiczenia utrwalające](laboratoria/08-integracja/ODPOWIEDZI.md)
+- [Podsumowanie i tabela scenariuszy](laboratoria/08-integracja/PODSUMOWANIE.md)
+- [Uruchomienie i sprawdzenie](laboratoria/08-integracja/SPRAWDZENIE.md)
+- [Mock HTTP](laboratoria/08-integracja/mock_calendar.py)
+- [Skrypt sprawdzający](laboratoria/08-integracja/sprawdz_integracje.py)
+- [Pull request](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/9)
