@@ -46,7 +46,7 @@ public class TaskService : ITaskService
 
     public async Task<TaskServiceResult> CreateAsync(CreateTaskRequest request, CancellationToken cancellationToken = default)
     {
-        var error = ValidateDetails(request.Title, request.Description, request.ProjectId);
+        var error = TaskRequestValidator.ValidateDetails(request.Title, request.Description, request.ProjectId);
         if (error is not null)
             return new(TaskServiceOutcome.Invalid, Error: error, ErrorCode: "INVALID_TASK_DATA");
 
@@ -72,7 +72,7 @@ public class TaskService : ITaskService
 
     public async Task<TaskServiceResult> UpdateAsync(int id, UpdateTaskRequest request, CancellationToken cancellationToken = default)
     {
-        var error = ValidateDetails(request.Title, request.Description, request.ProjectId);
+        var error = TaskRequestValidator.ValidateDetails(request.Title, request.Description, request.ProjectId);
         if (error is not null)
             return new(TaskServiceOutcome.Invalid, Error: error, ErrorCode: "INVALID_TASK_DATA");
         if (!Enum.IsDefined(request.Status))
@@ -167,17 +167,6 @@ public class TaskService : ITaskService
         return new TaskResponse(task.Id, task.Title, task.Description, task.Status,
             AsUtc(task.CreatedAt), task.DueDate is DateTime dueDate ? AsUtc(dueDate) : null,
             task.ProjectId, _priorityStrategy.Calculate(task, DateTime.UtcNow));
-    }
-
-    private static string? ValidateDetails(string? title, string? description, int projectId)
-    {
-        if (string.IsNullOrWhiteSpace(title) || title.Trim().Length > 120)
-            return "Tytuł musi mieć od 1 do 120 znaków.";
-        if (description?.Length > 1000)
-            return "Opis może mieć najwyżej 1000 znaków.";
-        if (projectId <= 0)
-            return "Identyfikator projektu musi być dodatni.";
-        return null;
     }
 
     private static bool RequiresReopening(TaskItem task, TaskStatus status)

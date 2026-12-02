@@ -21,8 +21,8 @@ public class AppDbContext : DbContext
         projects.Property(project => project.Description).HasMaxLength(500);
 
         var tasks = modelBuilder.Entity<TaskItem>();
-        tasks.Property(task => task.Title).IsRequired().HasMaxLength(120);
-        tasks.Property(task => task.Description).HasMaxLength(1000);
+        tasks.Property(task => task.Title).IsRequired().HasMaxLength(TaskLimits.TitleMaxLength);
+        tasks.Property(task => task.Description).HasMaxLength(TaskLimits.DescriptionMaxLength);
         tasks.Property(task => task.Status).HasConversion<string>().HasMaxLength(20);
         tasks.HasOne(task => task.Project)
             .WithMany(project => project.Tasks)
