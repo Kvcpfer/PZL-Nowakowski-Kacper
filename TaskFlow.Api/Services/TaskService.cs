@@ -7,7 +7,7 @@ using TaskStatus = TaskFlow.Api.Domain.TaskStatus;
 
 namespace TaskFlow.Api.Services;
 
-public class TaskService : ITaskService
+public partial class TaskService : ITaskService
 {
     private readonly AppDbContext _context;
     private readonly ITaskPriorityStrategy _priorityStrategy;
@@ -66,7 +66,7 @@ public class TaskService : ITaskService
         };
         _context.Tasks.Add(task);
         await _context.SaveChangesAsync(cancellationToken);
-        _logger.LogInformation("Utworzono zadanie {TaskId} w projekcie {ProjectId}", task.Id, task.ProjectId);
+        LogTaskCreated(task.Id, task.ProjectId);
         return new(TaskServiceOutcome.Success, ToResponse(task));
     }
 
@@ -143,14 +143,13 @@ public class TaskService : ITaskService
 
         _context.Tasks.Remove(task);
         await _context.SaveChangesAsync(cancellationToken);
-        _logger.LogInformation("Usunięto zadanie {TaskId}", id);
+        LogTaskDeleted(id);
         return true;
     }
 
     private TaskServiceResult CompletedTaskConflict(int id)
     {
-        _logger.LogWarning("Odrzucono zmianę zakończonego zadania {TaskId}, kod {ErrorCode}",
-            id, "TASK_ALREADY_COMPLETED");
+        LogCompletedTaskRejected(id, "TASK_ALREADY_COMPLETED");
         return new(TaskServiceOutcome.Conflict,
             Error: "Użyj osobnej operacji ponownego otwarcia zadania.", ErrorCode: "TASK_ALREADY_COMPLETED");
     }
@@ -158,8 +157,7 @@ public class TaskService : ITaskService
     private void LogStatusChange(TaskItem task, TaskStatus previousStatus)
     {
         if (task.Status != previousStatus)
-            _logger.LogInformation("Zmieniono status zadania {TaskId} z {PreviousStatus} na {Status}",
-                task.Id, previousStatus, task.Status);
+            LogTaskStatusChanged(task.Id, previousStatus, task.Status);
     }
 
     private TaskResponse ToResponse(TaskItem task)
@@ -180,4 +178,16 @@ public class TaskService : ITaskService
             ? DateTime.SpecifyKind(value, DateTimeKind.Utc)
             : value.ToUniversalTime();
     }
+
+    [LoggerMessage(5, LogLevel.Information, "Utworzono zadanie {TaskId} w projekcie {ProjectId}")]
+    private partial void LogTaskCreated(int taskId, int projectId);
+
+    [LoggerMessage(6, LogLevel.Information, "Usunięto zadanie {TaskId}")]
+    private partial void LogTaskDeleted(int taskId);
+
+    [LoggerMessage(7, LogLevel.Warning, "Odrzucono zmianę zakończonego zadania {TaskId}, kod {ErrorCode}")]
+    private partial void LogCompletedTaskRejected(int taskId, string errorCode);
+
+    [LoggerMessage(8, LogLevel.Information, "Zmieniono status zadania {TaskId} z {PreviousStatus} na {Status}")]
+    private partial void LogTaskStatusChanged(int taskId, TaskStatus previousStatus, TaskStatus status);
 }

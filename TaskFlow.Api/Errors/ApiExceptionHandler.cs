@@ -3,7 +3,7 @@ using TaskFlow.Api.Integrations.Calendar;
 
 namespace TaskFlow.Api.Errors;
 
-public class ApiExceptionHandler : IExceptionHandler
+public partial class ApiExceptionHandler : IExceptionHandler
 {
     private readonly ILogger<ApiExceptionHandler> _logger;
 
@@ -12,7 +12,7 @@ public class ApiExceptionHandler : IExceptionHandler
         _logger = logger;
     }
 
-    public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception,
+    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception,
         CancellationToken cancellationToken)
     {
         if (exception is CalendarException calendar)
@@ -25,8 +25,8 @@ public class ApiExceptionHandler : IExceptionHandler
                 CalendarFailure.InvalidResponse => (502, "CALENDAR_INVALID_RESPONSE", "Kalendarz zwrócił niepoprawną odpowiedź."),
                 _ => (503, "CALENDAR_UNAVAILABLE", "Kalendarz jest chwilowo niedostępny. Spróbuj później.")
             };
-            _logger.LogWarning("Błąd integracji {ErrorCode}, traceId {TraceId}", code, context.TraceIdentifier);
-            await ApiProblems.Result(context, calendarStatus, code, detail).ExecuteAsync(context);
+            LogCalendarFailure(code, httpContext.TraceIdentifier);
+            await ApiProblems.Result(httpContext, calendarStatus, code, detail).ExecuteAsync(httpContext);
             return true;
         }
 
@@ -36,16 +36,23 @@ public class ApiExceptionHandler : IExceptionHandler
 
         if (status < 500)
         {
-            _logger.LogWarning("Odrzucono żądanie. Status {StatusCode}, typ {ExceptionType}, traceId {TraceId}",
-                status, exception.GetType().Name, context.TraceIdentifier);
+            LogRejectedRequest(status, exception.GetType().Name, httpContext.TraceIdentifier);
         }
         else
         {
-            _logger.LogError("Błąd obsługi żądania. Typ {ExceptionType}, traceId {TraceId}, stos {StackTrace}",
-                exception.GetType().Name, context.TraceIdentifier, exception.StackTrace);
+            LogUnexpectedError(exception.GetType().Name, httpContext.TraceIdentifier, exception.StackTrace);
         }
 
-        await ApiProblems.Result(context, status).ExecuteAsync(context);
+        await ApiProblems.Result(httpContext, status).ExecuteAsync(httpContext);
         return true;
     }
+
+    [LoggerMessage(1, LogLevel.Warning, "Błąd integracji {ErrorCode}, traceId {TraceId}")]
+    private partial void LogCalendarFailure(string errorCode, string traceId);
+
+    [LoggerMessage(2, LogLevel.Warning, "Odrzucono żądanie. Status {StatusCode}, typ {ExceptionType}, traceId {TraceId}")]
+    private partial void LogRejectedRequest(int statusCode, string exceptionType, string traceId);
+
+    [LoggerMessage(3, LogLevel.Error, "Błąd obsługi żądania. Typ {ExceptionType}, traceId {TraceId}, stos {StackTrace}")]
+    private partial void LogUnexpectedError(string exceptionType, string traceId, string? stackTrace);
 }

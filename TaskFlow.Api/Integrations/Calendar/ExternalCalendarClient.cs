@@ -6,7 +6,7 @@ using TaskFlow.Api.Domain;
 
 namespace TaskFlow.Api.Integrations.Calendar;
 
-public class ExternalCalendarClient : IExternalCalendarClient
+public partial class ExternalCalendarClient : IExternalCalendarClient
 {
     private readonly HttpClient _httpClient;
     private readonly ILogger<ExternalCalendarClient> _logger;
@@ -32,13 +32,12 @@ public class ExternalCalendarClient : IExternalCalendarClient
 
             var responseItems = await response.Content.ReadFromJsonAsync<List<HolidayApiResponse?>>(cancellationToken);
             var holidays = MapHolidays(responseItems, year, countryCode);
-            _logger.LogInformation("Kalendarz {Operation}: rok {Year}, kraj {CountryCode}, HTTP {UpstreamStatus}, {ElapsedMs} ms",
-                "GetHolidays", year, countryCode, upstreamStatus, Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds);
+            LogCalendarSuccess("GetHolidays", year, countryCode, upstreamStatus, Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds);
             return holidays;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            _logger.LogInformation("Anulowano operację kalendarza {Operation}", "GetHolidays");
+            LogCalendarCancelled("GetHolidays");
             throw;
         }
         catch (OperationCanceledException)
@@ -91,8 +90,16 @@ public class ExternalCalendarClient : IExternalCalendarClient
 
     private CalendarException CreateFailureException(CalendarFailure failure, int? upstreamStatus, long startedAt)
     {
-        _logger.LogWarning("Kalendarz {Operation}: błąd {Failure}, HTTP {UpstreamStatus}, {ElapsedMs} ms",
-            "GetHolidays", failure, upstreamStatus, Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds);
+        LogCalendarFailure("GetHolidays", failure, upstreamStatus, Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds);
         return new CalendarException(failure);
     }
+
+    [LoggerMessage(9, LogLevel.Information, "Kalendarz {Operation}: rok {Year}, kraj {CountryCode}, HTTP {UpstreamStatus}, {ElapsedMs} ms")]
+    private partial void LogCalendarSuccess(string operation, int year, string countryCode, int? upstreamStatus, double elapsedMs);
+
+    [LoggerMessage(10, LogLevel.Information, "Anulowano operację kalendarza {Operation}")]
+    private partial void LogCalendarCancelled(string operation);
+
+    [LoggerMessage(11, LogLevel.Warning, "Kalendarz {Operation}: błąd {Failure}, HTTP {UpstreamStatus}, {ElapsedMs} ms")]
+    private partial void LogCalendarFailure(string operation, CalendarFailure failure, int? upstreamStatus, double elapsedMs);
 }

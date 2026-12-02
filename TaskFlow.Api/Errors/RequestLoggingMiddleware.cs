@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Diagnostics;
 
 namespace TaskFlow.Api.Errors;
 
-public class RequestLoggingMiddleware
+public partial class RequestLoggingMiddleware
 {
     private readonly RequestDelegate _next;
     private readonly ILogger<RequestLoggingMiddleware> _logger;
@@ -32,8 +32,9 @@ public class RequestLoggingMiddleware
             ?? context.Features.Get<IExceptionHandlerFeature>()?.Endpoint;
         var route = (endpoint as RouteEndpoint)?.RoutePattern.RawText ?? "(brak trasy)";
         var elapsed = Math.Round(Stopwatch.GetElapsedTime(start).TotalMilliseconds, 2);
-        _logger.LogInformation("HTTP {Method} {Route} -> {StatusCode}, kod {ErrorCode}, {ElapsedMs} ms",
-            context.Request.Method, route, context.Response.StatusCode,
-            context.Items["ErrorCode"], elapsed);
+        LogRequest(context.Request.Method, route, context.Response.StatusCode, context.Items["ErrorCode"], elapsed);
     }
+
+    [LoggerMessage(4, LogLevel.Information, "HTTP {Method} {Route} -> {StatusCode}, kod {ErrorCode}, {ElapsedMs} ms")]
+    private partial void LogRequest(string method, string route, int statusCode, object? errorCode, double elapsedMs);
 }

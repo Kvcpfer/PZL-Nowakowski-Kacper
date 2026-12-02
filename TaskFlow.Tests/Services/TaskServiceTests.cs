@@ -69,11 +69,16 @@ public class TaskServiceTests
 
         var created = await db.Service.CreateAsync(new CreateTaskRequest
         {
-            Title = "Test", Description = description, ProjectId = 1
+            Title = "Test",
+            Description = description,
+            ProjectId = 1
         });
         var updated = await db.Service.UpdateAsync(1, new UpdateTaskRequest
         {
-            Title = "Zmiana", Description = description, Status = TaskStatus.Todo, ProjectId = 1
+            Title = "Zmiana",
+            Description = description,
+            Status = TaskStatus.Todo,
+            ProjectId = 1
         });
 
         Assert.Equal(expected, created.Outcome);
@@ -155,7 +160,9 @@ public class TaskServiceTests
         var result = await db.Service.ReopenAsync(1);
 
         Assert.Equal(TaskServiceOutcome.Success, result.Outcome);
-        Assert.Equal(TaskStatus.Todo, (await db.Service.GetByIdAsync(1))!.Status);
+        var reopened = await db.Service.GetByIdAsync(1);
+        Assert.NotNull(reopened);
+        Assert.Equal(TaskStatus.Todo, reopened.Status);
     }
 
     [Fact]

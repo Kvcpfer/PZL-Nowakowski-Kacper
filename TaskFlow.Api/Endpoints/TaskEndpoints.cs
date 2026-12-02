@@ -44,9 +44,11 @@ public static class TaskEndpoints
         tasks.MapPost("", async (CreateTaskRequest request, ITaskService service, HttpContext context, CancellationToken cancellationToken) =>
         {
             var result = await service.CreateAsync(request, cancellationToken);
-            return result.Outcome == TaskServiceOutcome.Success
-                ? Results.Created($"{basePath}/{result.Task!.Id}", result.Task)
-                : ToHttpResult(result, context);
+            if (result.Outcome != TaskServiceOutcome.Success)
+                return ToHttpResult(result, context);
+
+            var task = result.Task ?? throw new InvalidOperationException("Brak zadania w wyniku utworzenia.");
+            return Results.Created($"{basePath}/{task.Id}", task);
         }).WithSummary("Utwórz zadanie")
             .WithDescription("Wymaga JWT i CreateTaskRequest. Zwraca DTO, status 201 i nagłówek Location.")
             .Produces<TaskResponse>(201).ProducesProblem(400).ProducesProblem(404).ProducesProblem(409).ProducesProblem(401);

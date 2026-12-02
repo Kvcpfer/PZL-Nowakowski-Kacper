@@ -1,0 +1,14 @@
+root = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+
+# Nazwy testów rozdzielają operację, przypadek i oczekiwany wynik.
+[TaskFlow.Tests/**/*.cs]
+dotnet_diagnostic.CA1707.severity = none
+
+# Migracja to zapis wygenerowany przez EF, wykonywany raz dla danej bazy.
+[TaskFlow.Api/Data/Migrations/*.cs]
+dotnet_diagnostic.CA1861.severity = none
