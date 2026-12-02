@@ -18,7 +18,7 @@ Kacper Nowakowski. Projekt indywidualny.
 
 ## Status
 
-Temat 9 - testy jednostkowe, usługi na SQLite i testy API w izolowanym hoście. `GET /api/health` działa publicznie. Operacje zadań wymagają tokenu.
+Temat 10 - kontrolowana refaktoryzacja, wspólne limity, analiza statyczna i 71 testów. `GET /api/health` działa publicznie. Operacje zadań wymagają tokenu.
 
 ## Uruchomienie
 
@@ -381,12 +381,12 @@ Projekt TaskFlow.Tests jest częścią solution. Używa xUnit 2.9.3, Microsoft.N
 dotnet test TaskFlow.sln -c Release
 ```
 
-Polecenie uruchamia 48 przypadków. Nie wymaga ręcznego startu aplikacji, Dockera, serwera kalendarza ani tokenów. Pierwsze pobranie pakietów odbywa się przez NuGet. Same testy nie wywołują prawdziwego API zewnętrznego.
+Polecenie uruchamia obecnie 71 przypadków. Nie wymaga ręcznego startu aplikacji, Dockera, serwera kalendarza ani tokenów. Pierwsze pobranie pakietów odbywa się przez NuGet. Same testy nie wywołują prawdziwego API zewnętrznego.
 
 | Grupa / filtr | Liczba | Zakres |
 | --- | --- | --- |
-| Category=Unit | 14 | Priorytety i CalendarService z fake, bez bazy |
-| Category=Service | 13 | TaskService razem z SQLite w pamięci |
+| Category=Unit | 35 | Priorytety, CalendarService i kontrakt klienta HTTP w pamięci, bez bazy |
+| Category=Service | 15 | TaskService razem z SQLite w pamięci |
 | Category=Api | 21 | Potok HTTP aplikacji przez WebApplicationFactory |
 
 Przykład uruchomienia jednej grupy:
@@ -395,9 +395,9 @@ Przykład uruchomienia jednej grupy:
 dotnet test TaskFlow.sln -c Release --filter "Category=Unit"
 ```
 
-Unit sprawdza granice priorytetu przy stałym czasie, zadanie bez terminu i Done. CalendarServiceTests podstawia FakeTaskService oraz FakeExternalCalendarClient. Sprawdza święto, zwykłą datę, brak zadania lub terminu, przekazanie CancellationToken i błąd kalendarza. Te testy nie używają EF Core.
+Unit sprawdza granice priorytetu przy stałym czasie, zadanie bez terminu i Done. CalendarServiceTests podstawia FakeTaskService oraz FakeExternalCalendarClient. Sprawdza święto, zwykłą datę, brak zadania lub terminu, przekazanie CancellationToken i błąd kalendarza. Te testy nie używają EF Core. ExternalCalendarClientTests sprawdza dodatkowo 21 przypadków mapowania, statusów HTTP i walidacji odpowiedzi. HttpMessageHandler zwraca dane w pamięci.
 
-Testy Service uruchamiają prawdziwy SQLite :memory: z kluczami obcymi i tą samą migracją. Są testami współpracy usługi z bazą. Obejmują tworzenie, tytuł o długości 0/1/120/121 znaków, brak i archiwizację projektu, Todo -> Done, konflikt przy cofaniu Done także przez aktualizację, reopen i kaskadowe usunięcie komentarzy.
+Testy Service uruchamiają prawdziwy SQLite :memory: z kluczami obcymi i tą samą migracją. Są testami współpracy usługi z bazą. Obejmują tworzenie, tytuł o długości 0/1/120/121 znaków, opis o długości 1000/1001 przy tworzeniu i edycji, brak i archiwizację projektu, Todo -> Done, konflikt przy cofaniu Done także przez aktualizację, reopen i kaskadowe usunięcie komentarzy.
 
 Testy API korzystają z WebApplicationFactory<Program> i TestServer w środowisku Testing. Każdy test tworzy nową fabrykę z osobnym otwartym połączeniem SQLite :memory:. Fabryka podmienia konfigurację DbContext przed migracją i startem żądań. Zamykanie fabryki usuwa jej bazę. Osobny test potwierdza, że zapis w jednym hoście nie jest widoczny w drugim. Sposób konfiguracji opisuje [dokumentacja Microsoft](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0).
 
@@ -410,10 +410,10 @@ Dane i zależności są tworzone osobno dla każdego testu. Testy nie korzystaj�
 Raport TRX można zapisać lokalnie:
 
 ```bash
-dotnet test TaskFlow.sln -c Release --logger "trx;LogFileName=temat-9.trx" --results-directory .local/test-results
+dotnet test TaskFlow.sln -c Release --logger "trx;LogFileName=testy.trx" --results-directory .local/test-results
 ```
 
-[Wynik wykonania](laboratoria/09-testy/WYNIK.md) zawiera rezultat dwóch uruchomień 48/48 i potwierdzenie, że pliki bazy aplikacji nie zostały zmienione. [Instrukcja krok po kroku](laboratoria/09-testy/SPRAWDZENIE.md) wyjaśnia grupy testów i przykład AAA.
+[Historyczny wynik Tematu 9](laboratoria/09-testy/WYNIK.md) zawiera rezultat dwóch uruchomień 48/48 i potwierdzenie, że pliki bazy aplikacji nie zostały zmienione. [Instrukcja krok po kroku](laboratoria/09-testy/SPRAWDZENIE.md) wyjaśnia grupy testów i przykład AAA. [Wynik Tematu 10](laboratoria/10-jakosc-i-refaktoryzacja/WYNIK.md) opisuje aktualny zestaw 71/71 oraz porównanie przed i po refaktoryzacji.
 
 ## Demonstracja CRUD
 
@@ -498,3 +498,28 @@ Demonstracja wykonuje cztery zapytania LINQ - wszystkie zadania, zadania `Todo`,
 - [Uruchomienie krok po kroku](laboratoria/09-testy/SPRAWDZENIE.md)
 - [Wynik wykonania](laboratoria/09-testy/WYNIK.md)
 - [Pull request](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/10)
+
+## Jakość kodu i refaktoryzacja
+
+Temat 10 porządkuje istniejące rozwiązanie. TaskRequestValidator sprawdza dane wejściowe, a TaskLimits zawiera limity używane przez walidator i model EF. ExternalCalendarClient ma osobne kroki kontroli statusu HTTP i mapowania danych. Progi priorytetu mają nazwane stałe.
+
+Directory.Build.props włącza analizatory .NET na poziomie 10.0, w trybie Recommended. Nullable pozostaje włączone w obu projektach. LoggerMessage generuje metody logowania na podstawie krótkich deklaracji. Zachowano poziomy i pola logów, a wpisy dostały stałe EventId od 1 do 11.
+
+W .editorconfig są dwa ograniczone wyjątki: CA1707 dla nazw testów oraz CA1861 dla tablic w wygenerowanych migracjach. [Raport](laboratoria/10-jakosc-i-refaktoryzacja/PODSUMOWANIE.md) opisuje przyczyny. Pozostałe ostrzeżenia nie są wyłączone.
+
+```bash
+dotnet build TaskFlow.sln -c Release --no-incremental --warnaserror
+dotnet test TaskFlow.sln -c Release --no-build
+dotnet format whitespace TaskFlow.sln --no-restore --verify-no-changes --exclude TaskFlow.Api/Data/Migrations
+```
+
+Końcowy wynik to 71/71 testów oraz 0 błędów i ostrzeżeń kompilacji. Dotychczasowe 48 testów pozostaje, dodano 23 przypadki walidacji i kontraktu kalendarza. Nie zmieniano reguły Done, uprawnień, statusów HTTP ani schematu bazy.
+
+## Materiały Tematu 10
+
+- [Przygotowanie i baseline](laboratoria/10-jakosc-i-refaktoryzacja/WPROWADZENIE.md)
+- [Ćwiczenia utrwalające](laboratoria/10-jakosc-i-refaktoryzacja/ODPOWIEDZI.md)
+- [Problemy i porównanie przed/po](laboratoria/10-jakosc-i-refaktoryzacja/PODSUMOWANIE.md)
+- [Sprawdzenie krok po kroku](laboratoria/10-jakosc-i-refaktoryzacja/SPRAWDZENIE.md)
+- [Wyniki kontroli](laboratoria/10-jakosc-i-refaktoryzacja/WYNIK.md)
+- [Pull request](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/11)
