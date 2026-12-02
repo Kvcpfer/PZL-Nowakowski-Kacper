@@ -58,6 +58,43 @@ public class TaskServiceTests
         Assert.Equal(2, await db.Context.Tasks.CountAsync());
     }
 
+    [Theory]
+    [InlineData(1000, TaskServiceOutcome.Success)]
+    [InlineData(1001, TaskServiceOutcome.Invalid)]
+    public async Task TaskDetails_DescriptionLength_AppliesToCreateAndUpdate(int length, TaskServiceOutcome expected)
+    {
+        using var db = new TestDatabase();
+        var description = new string('a', length);
+        var before = await db.Service.GetByIdAsync(1);
+
+        var created = await db.Service.CreateAsync(new CreateTaskRequest
+        {
+            Title = "Test",
+            Description = description,
+            ProjectId = 1
+        });
+        var updated = await db.Service.UpdateAsync(1, new UpdateTaskRequest
+        {
+            Title = "Zmiana",
+            Description = description,
+            Status = TaskStatus.Todo,
+            ProjectId = 1
+        });
+
+        Assert.Equal(expected, created.Outcome);
+        Assert.Equal(expected, updated.Outcome);
+        db.Context.ChangeTracker.Clear();
+        if (expected == TaskServiceOutcome.Invalid)
+        {
+            Assert.Equal("INVALID_TASK_DATA", created.ErrorCode);
+            Assert.Equal("INVALID_TASK_DATA", updated.ErrorCode);
+            Assert.Equal(before, await db.Service.GetByIdAsync(1));
+            Assert.Equal(2, await db.Context.Tasks.CountAsync());
+        }
+        else
+            Assert.Equal(description, (await db.Context.Tasks.SingleAsync(task => task.Id == 1)).Description);
+    }
+
     [Fact]
     public async Task CreateTask_ArchivedProject_ReturnsConflict()
     {
@@ -123,7 +160,9 @@ public class TaskServiceTests
         var result = await db.Service.ReopenAsync(1);
 
         Assert.Equal(TaskServiceOutcome.Success, result.Outcome);
-        Assert.Equal(TaskStatus.Todo, (await db.Service.GetByIdAsync(1))!.Status);
+        var reopened = await db.Service.GetByIdAsync(1);
+        Assert.NotNull(reopened);
+        Assert.Equal(TaskStatus.Todo, reopened.Status);
     }
 
     [Fact]
