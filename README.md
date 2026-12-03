@@ -18,11 +18,11 @@ Kacper Nowakowski. Projekt indywidualny.
 
 ## Status
 
-Temat 10 - kontrolowana refaktoryzacja, wspólne limity, analiza statyczna i 71 testów. `GET /api/health` działa publicznie. Operacje zadań wymagają tokenu.
+Temat 11 - Docker, automatyczny build, analiza i 71 testów w GitHub Actions. `GET /api/health` działa publicznie. Operacje zadań wymagają tokenu.
 
 ## Uruchomienie
 
-Potrzebujesz .NET SDK 10. Otwórz terminal w katalogu repozytorium i wykonaj polecenia poniżej.
+Potrzebujesz .NET SDK 10.0.404 lub nowszego patcha tej samej wersji feature band. Otwórz terminal w katalogu repozytorium i wykonaj polecenia poniżej.
 
 ```bash
 dotnet restore TaskFlow.sln
@@ -523,3 +523,74 @@ Końcowy wynik to 71/71 testów oraz 0 błędów i ostrzeżeń kompilacji. Dotyc
 - [Sprawdzenie krok po kroku](laboratoria/10-jakosc-i-refaktoryzacja/SPRAWDZENIE.md)
 - [Wyniki kontroli](laboratoria/10-jakosc-i-refaktoryzacja/WYNIK.md)
 - [Pull request](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/11)
+
+## Docker i CI/CD
+
+Docker opisuje środowisko budowania i uruchomienia. Nie potrzebujesz Windows. Docker Desktop na Macu uruchamia kontenery Linux. Projekt nadal korzysta z SQLite.
+
+### Budowanie i start
+
+Otwórz terminal w katalogu repozytorium i uruchom Docker Desktop.
+
+```bash
+docker build -t taskflow:local .
+docker compose -p taskflow-temat11 up -d --no-build
+python3 scripts/sprawdz_kontener.py
+```
+
+Adres publicznego sprawdzenia to http://127.0.0.1:5184/api/health. Port hosta 5184 jest mapowany na 8080 kontenera i dostępny tylko lokalnie. Dotychczasowy port 5072 pozostaje osobną starszą aplikacją.
+
+Dockerfile używa SDK 10.0.404 w etapie build i ASP.NET Runtime 10.0.15 w etapie final. Wykonuje restore, build i publish. Do finalnego obrazu trafia wynik publish. Aplikacja działa jako użytkownik 1654. .dockerignore dopuszcza tylko potrzebne pliki i wyklucza m.in. lokalną bazę, .git, bin, obj, dane IDE, logi oraz pliki z sekretami.
+
+### Konfiguracja i baza
+
+| Wartość w Compose | Znaczenie |
+| --- | --- |
+| ASPNETCORE_ENVIRONMENT=Production | Bez Swagger UI i endpointu demonstracji błędu |
+| ConnectionStrings__TaskFlow=Data Source=/data/taskflow.db;Foreign Keys=True | Osobny plik SQLite w kontenerze |
+| ExternalServices__Calendar__UseStub=true | Jawny wybór danych testowych kalendarza |
+| taskflow-data:/data | Zachowanie danych poza warstwą kontenera |
+
+Migracja stosuje się przy starcie. Wolumen projektu Compose nazywa się taskflow-temat11_taskflow-data. Nie kopiuje lokalnego taskflow.db z katalogu API. Kalendarz Stub nie wymaga serwera zewnętrznego. Dla rzeczywistej usługi należy wyłączyć UseStub i ustawić jej dostępny BaseUrl. Localhost kontenera oznacza ten kontener.
+
+/api/tasks bez tokenu daje 401. Dokumentacja /swagger i /openapi w Production daje 404. Lokalnych tokenów i user-secrets nie kopiujemy do obrazu. Do wykonywania operacji chronionych trzeba przekazać poprawną konfigurację JWT w środowisku uruchomienia. Nie wpisuj kluczy do Dockerfile, Compose ani YAML w repozytorium.
+
+```bash
+docker compose -p taskflow-temat11 logs --tail 50 api
+docker compose -p taskflow-temat11 down
+```
+
+Down usuwa kontener i sieć, zachowuje bazę w wolumenie. Opcja -v usuwa także dane, więc nie jest częścią zwykłego zatrzymania. [Instrukcja krok po kroku](laboratoria/11-docker-i-ci/SPRAWDZENIE.md) wyjaśnia polecenia i diagnozowanie problemów.
+
+### Pipeline i quality gate
+
+Workflow .github/workflows/ci.yml, TaskFlow CI, uruchamia się po push. Job na ubuntu-24.04 wykonuje:
+
+1. Checkout bez zachowania poświadczeń Git.
+2. Setup .NET według global.json.
+3. Restore TaskFlow.sln.
+4. Release build z analizatorami Recommended i --warnaserror.
+5. Wszystkie 71 testów i zapis TRX.
+6. Kontrolę whitespace z pominięciem wygenerowanych migracji.
+7. Budowę obrazu taskflow:ci.
+8. Start kontenera w Production i sprawdzenie health, 401 oraz wyłączonej dokumentacji.
+9. Zapis artefaktu wyniki-testow na 7 dni oraz sprzątnięcie kontenera.
+
+Nieudany build, test, wymagana kontrola jakości, Docker build lub sprawdzenie kontenera oznacza nieudany job. Dalsze wymagane kroki po błędzie są pomijane. Zapis raportu i sprzątanie mają if: always(), dzięki czemu nieudany test nie gubi wyniku TRX. Nie ma continue-on-error dla wymaganych kontroli.
+
+Dwa ograniczone wyjątki analizatora z Tematu 10 pozostają opisane w .editorconfig. Uprawnienia repozytorium w CI to contents: read. Testy korzystają z SQLite w pamięci i kontrolowanych zależności, bez user-secrets i produkcyjnych danych. CI nie publikuje obrazu do registry i nie wdraża usługi na zewnętrzny serwer. Nie ustawiono branch protection; pozytywny wynik CI jest sprawdzany przed scaleniem.
+
+Wymaganą próbę negatywną wykonano przez celowe oczekiwanie Low zamiast High dla 24 godzin w teście priorytetu. Rzeczywisty przebieg zakończył się 70 poprawnymi i 1 błędnym testem, z pominięciem Docker build. Potem przywrócono poprawne oczekiwanie High. [Wyniki i linki do przebiegów](laboratoria/11-docker-i-ci/WYNIK.md) pokazują przyczynę i naprawę.
+
+Przy błędzie otwórz Actions, wybierz run i pierwszy czerwony krok. Sprawdź log oraz TRX z artefaktu. Porównuj tę samą wersję kodu i SDK. Nie wypisuj sekretów podczas diagnozy.
+
+Akcje sprawdzono w oficjalnych repozytoriach: [checkout v7.0.1](https://github.com/actions/checkout/releases/tag/v7.0.1), [setup-dotnet v6.1.0](https://github.com/actions/setup-dotnet/releases/tag/v6.1.0) i [upload-artifact v7.0.2](https://github.com/actions/upload-artifact/releases/tag/v7.0.2).
+
+## Materiały Tematu 11
+
+- [Ćwiczenie wprowadzające](laboratoria/11-docker-i-ci/WPROWADZENIE.md)
+- [Odpowiedzi do 15 ćwiczeń](laboratoria/11-docker-i-ci/ODPOWIEDZI.md)
+- [Podsumowanie zadania](laboratoria/11-docker-i-ci/PODSUMOWANIE.md)
+- [Sprawdzenie krok po kroku](laboratoria/11-docker-i-ci/SPRAWDZENIE.md)
+- [Wynik poprawnego i kontrolowanego błędnego CI](laboratoria/11-docker-i-ci/WYNIK.md)
+- [Pull request](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/12)

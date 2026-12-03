@@ -1,0 +1,64 @@
+name: TaskFlow CI
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build, test i Docker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Pobierz kod
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Przygotuj .NET
+        uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore TaskFlow.sln
+
+      - name: Build i analizatory
+        run: dotnet build TaskFlow.sln -c Release --no-restore --no-incremental --warnaserror
+
+      - name: Testy
+        run: dotnet test TaskFlow.sln -c Release --no-build --logger "trx;LogFileName=ci.trx" --results-directory TestResults
+
+      - name: Kontrola formatowania
+        run: dotnet format whitespace TaskFlow.sln --no-restore --verify-no-changes --exclude TaskFlow.Api/Data/Migrations
+
+      - name: Zbuduj obraz
+        run: docker build -t taskflow:ci .
+
+      - name: Uruchom kontener
+        run: >-
+          docker run -d --name taskflow-ci -p 127.0.0.1:5184:8080
+          -e ASPNETCORE_ENVIRONMENT=Production
+          -e 'ConnectionStrings__TaskFlow=Data Source=/data/taskflow.db;Foreign Keys=True'
+          -e ExternalServices__Calendar__UseStub=true
+          taskflow:ci
+
+      - name: Sprawdz kontener
+        run: python3 scripts/sprawdz_kontener.py
+
+      - name: Zapisz raport testow
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: wyniki-testow
+          path: TestResults/*.trx
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Posprzataj kontener
+        if: always()
+        run: |
+          if docker container inspect taskflow-ci > /dev/null 2>&1; then
+            docker rm -f taskflow-ci
+          fi
