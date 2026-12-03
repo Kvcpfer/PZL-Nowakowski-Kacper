@@ -1,0 +1,15 @@
+services:
+  api:
+    image: taskflow:local
+    build: .
+    ports:
+      - "127.0.0.1:5184:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__TaskFlow: "Data Source=/data/taskflow.db;Foreign Keys=True"
+      ExternalServices__Calendar__UseStub: "true"
+    volumes:
+      - taskflow-data:/data
+
+volumes:
+  taskflow-data:
