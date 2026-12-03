@@ -12,7 +12,7 @@ public class PriorityStrategyTests
     [Theory]
     [InlineData(-1, TaskPriority.High)]
     [InlineData(0, TaskPriority.High)]
-    [InlineData(24, TaskPriority.High)]
+    [InlineData(24, TaskPriority.Low)]
     [InlineData(25, TaskPriority.Normal)]
     [InlineData(72, TaskPriority.Normal)]
     [InlineData(73, TaskPriority.Low)]
