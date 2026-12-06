@@ -4,7 +4,7 @@ Projekt na laboratoria z programowania zaawansowanego.
 
 TaskFlow służy do organizowania projektów, zadań i komentarzy. Aktualny etap obejmuje zapis w SQLite, usługi, API zadań, JWT, wspólną obsługę błędów, logowanie i integrację kalendarza.
 
-## Planowane technologie
+## Technologie
 
 - C# i ASP.NET Core
 - Entity Framework Core i SQLite
@@ -18,7 +18,7 @@ Kacper Nowakowski. Projekt indywidualny.
 
 ## Status
 
-Temat 11 - Docker, automatyczny build, analiza i 71 testów w GitHub Actions. `GET /api/health` działa publicznie. Operacje zadań wymagają tokenu.
+Tematy 1-12 przygotowane. Aplikacja ma API zadań, bazę, JWT, integrację, 71 testów, Docker i GitHub Actions. Temat 12 zawiera końcową dokumentację oraz osobne demo. `GET /api/health` działa publicznie. Operacje zadań wymagają tokenu. Wysłanie pracy i indywidualne omówienie pozostają do wykonania.
 
 ## Uruchomienie
 
@@ -594,3 +594,37 @@ Akcje sprawdzono w oficjalnych repozytoriach: [checkout v7.0.1](https://github.c
 - [Sprawdzenie krok po kroku](laboratoria/11-docker-i-ci/SPRAWDZENIE.md)
 - [Wynik poprawnego i kontrolowanego błędnego CI](laboratoria/11-docker-i-ci/WYNIK.md)
 - [Pull request](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/12)
+
+
+## Finalizacja projektu
+
+Materiały końcowe są w [laboratoria/12-finalizacja](laboratoria/12-finalizacja/PODSUMOWANIE.md). Prezentacja jest w Markdown, a screeny są osobnymi plikami. To jeden projekt rozwijany w kolejnych tematach.
+
+Na Macu najłatwiejszy start pokazu:
+
+```bash
+./Demo-TaskFlow.command
+```
+
+W drugim terminalu, z katalogu repozytorium:
+
+```bash
+python3 scripts/demo_final.py
+```
+
+Demo używa osobnej bazy i jawnego Stub. Wykonuje 15 żądań, sprawdza CRUD, JWT, odmowy i konflikt biznesowy, po czym usuwa własne zadanie. API zatrzymasz przez Control+C w pierwszym terminalu. Tokeny wygasają po 30 minutach. Szczegóły są w [DEMO.md](laboratoria/12-finalizacja/DEMO.md).
+
+- [Prezentacja Markdown](laboratoria/12-finalizacja/PREZENTACJA.md)
+- [Architektura i model](laboratoria/12-finalizacja/ARCHITEKTURA.md)
+- [Pytania do obrony](laboratoria/12-finalizacja/OBRONA.md)
+- [Wynik końcowego sprawdzenia](laboratoria/12-finalizacja/WYNIK.md)
+- [Rejestr sprawdzenia rozwiązań](laboratoria/12-finalizacja/WERYFIKACJA.md)
+- [Plan awaryjny i osobne screeny](laboratoria/12-finalizacja/plan-b/README.md)
+
+## Znane ograniczenia
+
+Obecna aplikacja ma API i Swagger, bez osobnego frontendu. Tokeny są deweloperskie, zadania wspólne, a kalendarz demonstracyjny. Pełny HTTP CRUD dotyczy zadań. Nie ma paginacji, ochrony przed nadpisaniem równoległej edycji ani produkcyjnego wdrożenia. Szczegóły z wpływem, obejściem i planem rozwoju są w [OGRANICZENIA.md](laboratoria/12-finalizacja/OGRANICZENIA.md).
+
+## Wkład i przygotowanie do omówienia
+
+Projekt jest indywidualny. [WKŁAD.md](laboratoria/12-finalizacja/WKŁAD.md) wskazuje jego obszary i rzeczy do wyjaśnienia. Przed obroną trzeba samodzielnie przećwiczyć pokaz i odpowiedzi. Wynik automatycznych kontroli nie potwierdza jeszcze umiejętności ustnego omówienia. Termin i forma w ramach ITS wymagają uzgodnienia z prowadzącym. Sprawdznie krok po kroku jest opisane w DEMO.md.
