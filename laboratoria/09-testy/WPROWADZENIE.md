@@ -27,4 +27,4 @@ Branch: `feature/unit-integration-tests`
 dotnet test TaskFlow.sln -c Release
 ```
 
-Polecenie wykonuje 48 przypadków. Testy same uruchamiają host i bazy SQLite w pamięci. Nie wymagają uruchomienia aplikacji, serwera kalendarza ani przygotowania tokenów. Sprawdznie powtórzono i ponownie przeszło 48/48.
+Na gałęzi Tematu 9 zestaw miał 48 przypadków. Dwa uruchomienia dały po 48/48. Testy same uruchamiają host i bazy SQLite w pamięci, bez serwera kalendarza ani aktywnych tokenów. Na końcowym main, po rozszerzeniu w Temacie 10, to samo polecenie wykonuje 71 przypadków.

@@ -74,4 +74,4 @@ Ten sam odczyt dla nowego zadania z terminem 1 stycznia zwróci święto i Sourc
 
 Problem Details zawiera errorCode i traceId. W logach terminala wyszukaj ten traceId. Wpis kalendarza ma pola Operation, UpstreamStatus, Failure i ElapsedMs, a scope zawiera TraceId. Dla sukcesu nie ma Failure. JWT, treść błędu dostawcy i cały adres konfiguracji nie są logowane.
 
-Sprawdznie kalendarza nie obejmuje weekendów ani pełnego kalendarza świąt. Jest to integracja demonstracyjna do ćwiczenia HTTP, async i obsługi awarii.
+Sprawdzenie kalendarza nie obejmuje weekendów ani pełnego kalendarza świąt. Jest to integracja demonstracyjna do ćwiczenia HTTP, async i obsługi awarii.

@@ -6,15 +6,11 @@ Repozytorium: https://github.com/Kvcpfer/PZL-Nowakowski-Kacper
 Pull request: https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/11
 Branch: `feature/code-quality-refactoring`
 
-## Uwaga do aktywności
-
-2 grudnia 2026 aktywność wprowadzająca w sekcji Tematu 10 nadal ma na Moodle nazwę „Ćwiczenie wprowadzające - Temat 1” i pusty opis. Ten plik odpowiada na pytanie przygotowujące z sekcji oraz zapisuje wykonany baseline. Nie ma tam osobnej listy poleceń do odtworzenia.
-
 ## Czy działający kod zawsze ma wysoką jakość?
 
 Nie. Testy mogą potwierdzać poprawny wynik, ale kod nadal może być trudny do zmiany. Przykładowo limit długości tytułu zapisany osobno w walidacji i modelu EF może się z czasem rozjechać. Długa metoda klienta kalendarza utrudnia natomiast znalezienie miejsca, które odpowiada za błędne dane dostawcy.
 
-Refaktoryzacja zmienia strukturę kodu z zachowaniem oczekiwanego działania. Najpierw uruchamiam testy, następnie wykonuję małą zmianę i ponawiam sprawdznie.
+Refaktoryzacja zmienia strukturę kodu z zachowaniem oczekiwanego działania. Najpierw uruchamiam testy, następnie wykonuję małą zmianę i ponawiam sprawdzenie.
 
 ## Stan wyjściowy
 

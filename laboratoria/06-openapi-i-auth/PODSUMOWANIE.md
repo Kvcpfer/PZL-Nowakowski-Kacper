@@ -11,9 +11,9 @@ Programowanie zaawansowane, laboratorium
 
 ## OpenAPI i Swagger
 
-Dodano dokument OpenAPI pod `/openapi/v1.json` oraz Swagger UI pod `/swagger`. Działają w Development. Dokumentacja zawiera główne endpointy, schematy request i response, filtry, statusy i wymaganie Bearer. 401 i 403 mają opisy wyjaśniające powód odmowy.
+Dodałem dokument OpenAPI pod `/openapi/v1.json` oraz Swagger UI pod `/swagger`. Działają w Development. Dokumentacja zawiera główne endpointy, schematy request i response, filtry, statusy i wymaganie Bearer. 401 i 403 mają opisy wyjaśniające powód odmowy.
 
-Wykorzystano `Microsoft.AspNetCore.OpenApi` 10.0.15 oraz `Swashbuckle.AspNetCore.SwaggerUI` 10.0.1. Chronione operacje są rozpoznawane na podstawie metadanych autoryzacji. Alias `/tasks` zachowano, ale w dokumentacji pokazano główne `/api/tasks`.
+Wykorzystano `Microsoft.AspNetCore.OpenApi` 10.0.15 oraz `Swashbuckle.AspNetCore.SwaggerUI` 10.0.1. Chronione operacje są rozpoznawane na podstawie metadanych autoryzacji. Alias `/tasks` zachowałem, ale w dokumentacji pokazano główne `/api/tasks`.
 
 ## Model uwierzytelniania
 
@@ -48,10 +48,10 @@ Profile Manager i Admin mają w lokalnym przykładzie claim do edycji. User go n
 - Bez tokenu chronione trasy, alias i kontroler zwróciły 401.
 - Błędny podpis, issuer, audience, wygaśnięcie, brak exp i niewłaściwy algorytm dały 401.
 - Poprawny token User pozwolił odczytać i utworzyć zadanie. Edycja i usuwanie dały 403.
-- Sprawdzono politykę niezależnie od roli oraz dodatni dostęp Manager i Admin.
+- Sprawdziłem politykę niezależnie od roli oraz dodatni dostęp Manager i Admin.
 - Schemat OpenAPI zawiera wymagane pola DTO, statusy i oznaczenia Bearer.
-- W przeglądarce Swagger UI wykonano publiczne 200, chronione 401 i sprawdzono pole autoryzacji.
+- W przeglądarce Swagger UI wykonałem publiczne 200, chronione 401 i sprawdziłem pole autoryzacji.
 - 7 prób w Production potwierdziło wyłączenie dokumentacji i odrzucenie lokalnego tokenu.
 - Demonstracja CRUD nadal działa, a migracja pozostała zgodna z modelem.
 
-README ma sekcję Uwierzytelnianie i autoryzacja. Dokumentacjia opisuje uzyskanie tokenu, role, claims i politykę. Nie było potrzeby zmiany bazy danych.
+README ma sekcję Uwierzytelnianie i autoryzacja. Dokumentacja opisuje uzyskanie tokenu, role, claims i politykę. Nie było potrzeby zmiany bazy danych.

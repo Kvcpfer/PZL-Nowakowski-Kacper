@@ -37,4 +37,4 @@ Pozostawiłem SQLite. Kontener zapisuje plik w /data, podłączonym do wolumenu.
 
 W obrazie nie ma lokalnej bazy, SDK w etapie runtime ani user-secrets. Kalendarz jest jawnie skonfigurowany jako Stub. Testy w CI mają bazy w pamięci i kontrolowane zależności.
 
-Prawdziwe wyniki poprawnego i kontrolowanego błędnego przebiegu zapisano w WYNIK.md. Sprawdznie można powtórzyć według SPRAWDZENIE.md.
+Prawdziwe wyniki poprawnego i kontrolowanego błędnego przebiegu zapisałem w WYNIK.md. Sprawdzenie można powtórzyć według SPRAWDZENIE.md.

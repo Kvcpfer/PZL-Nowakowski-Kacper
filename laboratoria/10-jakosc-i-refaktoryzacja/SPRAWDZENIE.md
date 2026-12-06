@@ -58,4 +58,4 @@ Oczekiwana informacja: brak zmian modelu od ostatniej migracji. Przeniesienie li
 
 Otwórz [PR nr 11](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/11) i zakładkę Files changed. Sprawdź TaskRequestValidator, TaskLimits, EnsureSuccessfulStatus i MapHolidays. W PODSUMOWANIE.md jest tabela przed i po, a WYNIK.md zawiera wynik wykonanych kontroli.
 
-Najważniejsze jest wyjaśnienie celu każdej zmiany. Sprawdznie nie kończy się na samym komunikacie o poprawnej kompilacji.
+Najważniejsze jest wyjaśnienie celu każdej zmiany. Sprawdzenie nie kończy się na samym komunikacie o poprawnej kompilacji.

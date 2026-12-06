@@ -5,7 +5,7 @@ Programowanie zaawansowane, laboratorium
 
 ## Szkielet aplikacji
 
-Utworzono `TaskFlow.sln`, projekt ASP.NET Core `TaskFlow.Api` i dodano projekt do solution.
+Utworzyłem `TaskFlow.sln`, projekt ASP.NET Core `TaskFlow.Api` i dodałem projekt do solution.
 
 ```bash
 dotnet new sln --name TaskFlow --format sln
@@ -15,13 +15,13 @@ dotnet sln TaskFlow.sln add TaskFlow.Api/TaskFlow.Api.csproj
 
 ## Model
 
-W katalogu `TaskFlow.Api/Domain` przygotowano `Project`, `TaskItem`, `Comment` oraz enum `TaskStatus` z wartościami `Todo`, `InProgress`, `Done`.
+W katalogu `TaskFlow.Api/Domain` przygotowałem `Project`, `TaskItem`, `Comment` oraz enum `TaskStatus` z wartościami `Todo`, `InProgress`, `Done`.
 
-Relacje to `Project 1:N TaskItem` i `TaskItem 1:N Comment`. Encje mają identyfikatory, klucze obce, referencje i kolekcje. Model opisano w [MODEL.md](MODEL.md).
+Relacje to `Project 1:N TaskItem` i `TaskItem 1:N Comment`. Encje mają identyfikatory, klucze obce, referencje i kolekcje. Model opisano w [MODEL.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/feature/domain-model/laboratoria/02-model-domenowy/MODEL.md).
 
 ## Uruchomienie i wynik
 
-Sprawdzenie wykonano 25 listopada 2026 na macOS ARM64 z .NET SDK 10.0.404.
+Sprawdzenie wykonałem 25 listopada 2026 na macOS ARM64 z .NET SDK 10.0.404.
 
 ```bash
 dotnet restore TaskFlow.sln
@@ -35,7 +35,7 @@ Kompilacja zakończyła się bez błędów i ostrzeżeń. `GET http://127.0.0.1:
 {"application":"TaskFlow","status":"ok"}
 ```
 
-Sprawdzono też utworzenie powiązanych obiektów projektu, zadania i komentarza. Referencje w obu kierunkach wskazywały właściwe obiekty, domyślny status wynosił `Todo`, opcjonalny opis i termin miały wartość `null`, a daty utworzenia były zapisane w UTC.
+Sprawdziłem też utworzenie powiązanych obiektów projektu, zadania i komentarza. Referencje w obu kierunkach wskazywały właściwe obiekty, domyślny status wynosił `Todo`, opcjonalny opis i termin miały wartość `null`, a daty utworzenia były zapisane w UTC.
 
 ## Git
 

@@ -18,7 +18,7 @@ Dodałem projekt TaskFlow.Tests do solution. Używa xUnit 2.9.3 i Microsoft.NET.
 | Api | 21 | Pełny potok HTTP aplikacji w testowym hoście |
 | Razem | 48 | 48 poprawnych, 0 błędnych, 0 pominiętych |
 
-Przypadki z Theory są liczone osobno dla każdego zestawu danych. Testy Service korzystają z relacyjnej bazy, dlatego są oddzielone od testów jednostkowych.
+Tabela pokazuje stan po Temacie 9. W Temacie 10 dodałem 23 przypadki, więc końcowy main ma 71 testów. Przypadki z Theory są liczone osobno dla każdego zestawu danych. Testy Service korzystają z relacyjnej bazy, dlatego są oddzielone od testów jednostkowych.
 
 ## Najważniejsze scenariusze
 
@@ -49,10 +49,10 @@ Każdy test usługi otwiera własne połączenie SQLite :memory:. Każda fabryka
 
 FakeExternalCalendarClient zastępuje dostawcę kalendarza. TestAuthHandler dostarcza kontrolowane role i claims tylko w projekcie testowym. Pozwala sprawdzić polityki bez aktywnych JWT. Zwykły program zachowuje dotychczasowe uwierzytelnianie. Test z prawdziwym Bearer sprawdza odrzucenie błędnego tokenu; poprawny podpis JWT był sprawdzany w Temacie 6.
 
-Nie dodano nowych reguł ani tabel. W kodzie aplikacji udostępniono klasę Program przez public partial class, żeby WebApplicationFactory mogła uruchomić istniejący program.
+Nie dodałem nowych reguł ani tabel. W kodzie aplikacji udostępniono klasę Program przez public partial class, żeby WebApplicationFactory mogła uruchomić istniejący program.
 
 ## Wynik
 
 1 grudnia 2026 kompilacja Release z --warnaserror zakończyła się z 0 błędów i 0 ostrzeżeń. Dwa pełne uruchomienia dały po 48/48 poprawnych przypadków. Porównanie SHA-256 plików zwykłej bazy przed i po testach potwierdziło, że nie zostały zmienione.
 
-Wyniki TRX zapisano lokalnie w .local/test-results. Czytelny raport jest w `laboratoria/09-testy/WYNIK.md`. Instrukcjia uruchomienia jest w SPRAWDZENIE.md, a README ma sekcję Testy.
+Wyniki TRX zapisałem lokalnie w .local/test-results. Czytelny raport jest w `laboratoria/09-testy/WYNIK.md`. Instrukcja uruchomienia jest w SPRAWDZENIE.md, a README ma sekcję Testy.

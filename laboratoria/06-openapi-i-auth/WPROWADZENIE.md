@@ -5,9 +5,9 @@ Programowanie zaawansowane, laboratorium
 
 ## Branch i dokumentacja
 
-Pracę rozpoczęto na `feature/openapi-swagger`, przygotowanie tokenów zapisano na `feature/jwt-auth`, a końcowe materiały na `feature/api-auth`.
+Pracę rozpocząłem na `feature/openapi-swagger`, przygotowanie tokenów zapisałem na `feature/jwt-auth`, a końcowe materiały na `feature/api-auth`.
 
-Dodano generowanie OpenAPI i Swagger UI w Development. Dokument jest pod `/openapi/v1.json`, a UI pod `/swagger`. Widać główne operacje, schematy DTO, filtry i statusy. Wymaganie Bearer jest dodawane do opisu operacji chronionych.
+Dodałem generowanie OpenAPI i Swagger UI w Development. Dokument jest pod `/openapi/v1.json`, a UI pod `/swagger`. Widać główne operacje, schematy DTO, filtry i statusy. Wymaganie Bearer jest dodawane do opisu operacji chronionych.
 
 ## Statusy
 
@@ -24,9 +24,9 @@ Swagger pokazuje też 204 przy usunięciu i 409 przy konflikcie reguły biznesow
 
 ## Uwierzytelnianie
 
-Skonfigurowano JWT Bearer przez `AddAuthentication` i `AddJwtBearer`. Dodano jawne `UseAuthentication` oraz `UseAuthorization`.
+Skonfigurowano JWT Bearer przez `AddAuthentication` i `AddJwtBearer`. Dodałem jawne `UseAuthentication` oraz `UseAuthorization`.
 
-Do ćwiczeń użyto narzędzia SDK `dotnet user-jwts`. Przygotowany skrypt tworzy tokeny User, Manager i Admin na 30 minut. Klucz trafia do user-secrets, a tokeny do ignorowanego katalogu `.local`. Konfiugracja w Git nie zawiera klucza ani aktywnych tokenów.
+Do ćwiczeń użyto narzędzia SDK `dotnet user-jwts`. Przygotowany skrypt tworzy tokeny User, Manager i Admin na 30 minut. Klucz trafia do user-secrets, a tokeny do ignorowanego katalogu `.local`. Konfiguracja w Git nie zawiera klucza ani aktywnych tokenów.
 
 ## Dostęp
 
@@ -40,11 +40,11 @@ Polityka sprawdza uwierzytelnienie oraz claim `permission=tasks.write`. `/api/me
 
 ## Wynik
 
-29 listopada 2026 kompilacja Release przeszła bez błędów i ostrzeżeń. Potwierdzono 91 wcześniejszych prób HTTP z tokenem Manager, 61 prób uprawnień i dokumentacji oraz 7 odpowiedzi w Production.
+29 listopada 2026 kompilacja Release przeszła bez błędów i ostrzeżeń. Potwierdziłem 91 wcześniejszych prób HTTP z tokenem Manager, 61 prób uprawnień i dokumentacji oraz 7 odpowiedzi w Production.
 
 Bez tokenu chronione trasy dają 401. Token User pozwala odczytać i utworzyć zadanie, ale nie spełnia polityki edycji ani roli do usuwania, więc te operacje dają 403. Manager i Admin uzyskali poprawny dostęp. Test z rolą Manager bez wymaganego claim potwierdził działanie polityki.
 
-W wewnętrznej przeglądarce sprawdzono Swagger UI, publiczne 200, chronione 401 i pole Bearer. Demonstracja CRUD nadal działa. Nie zmieniano migracji.
+W Swagger UI sprawdziłem publiczne 200, chronione 401 i pole Bearer. Demonstracja CRUD nadal działa. Nie zmieniano migracji.
 
 - Repozytorium - https://github.com/Kvcpfer/PZL-Nowakowski-Kacper
 - Pull request - https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/7

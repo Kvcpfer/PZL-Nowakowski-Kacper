@@ -5,7 +5,7 @@ Programowanie zaawansowane, laboratorium
 
 ## Przygotowanie i DTO
 
-Pracę wykonano na branchu `feature/tasks-api`. Wykorzystano usługę z Tematu 4 i istniejące `CreateTaskRequest` oraz `TaskResponse`. Dodano `UpdateTaskRequest`.
+Pracę wykonałem na branchu `feature/tasks-api`. Wykorzystano usługę z Tematu 4 i istniejące `CreateTaskRequest` oraz `TaskResponse`. Dodałem `UpdateTaskRequest`.
 
 Tworzenie wymaga tytułu i identyfikatora projektu. Status nowego zadania to Todo. Pełna aktualizacja wymaga tytułu, statusu i identyfikatora projektu. Opis i termin są opcjonalne. Identyfikator zadania pochodzi z trasy, a nie z body.
 
@@ -33,7 +33,7 @@ Filtry są przekazywane do `ITaskService.GetAllAsync`. Logika zapytań i zapis p
 
 ## Kontroler
 
-Dodano `TasksController` z `[ApiController]` i trasą `/api/controller/tasks`. Implementuje GET listy z filtrami oraz GET po ID. Korzysta z `ITaskService` przekazanego przez konstruktor.
+Dodałem `TasksController` z `[ApiController]` i trasą `/api/controller/tasks`. Implementuje GET listy z filtrami oraz GET po ID. Korzysta z `ITaskService` przekazanego przez konstruktor.
 
 ```csharp
 builder.Services.AddControllers().AddJsonOptions(options =>
@@ -41,7 +41,7 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 app.MapControllers();
 ```
 
-Konfiugracja JSON zachowuje tekstowe statusy także w kontrolerze. Osobny prefiks pozwala uruchomić oba podejścia jednocześnie bez konfliktu tras.
+Konfiguracja JSON zachowuje tekstowe statusy także w kontrolerze. Osobny prefiks pozwala uruchomić oba podejścia jednocześnie bez konfliktu tras.
 
 ## Porównanie
 
@@ -51,7 +51,7 @@ W tym projekcie Minimal API realizuje pełny CRUD. Kontroler ma porównawcze dwa
 
 ## Wynik
 
-28 listopada 2026 kompilacja Release z `--warnaserror` przeszła bez błędów i ostrzeżeń. Sprawdzono 63 przypadki usług oraz 91 odpowiedzi HTTP. Oba odczyty zwróciły takie same dane. Potwierdzono filtrowanie, PUT, DELETE, obsługę błędów i zachowanie reguły Done. Wcześniejsza demonstracja CRUD i trasa `/tasks` nadal działają.
+28 listopada 2026 kompilacja Release z `--warnaserror` przeszła bez błędów i ostrzeżeń. Sprawdziłem 63 przypadki usług oraz 91 odpowiedzi HTTP. Oba odczyty zwróciły takie same dane. Potwierdziłem filtrowanie, PUT, DELETE, obsługę błędów i zachowanie reguły Done. Wcześniejsza demonstracja CRUD i trasa `/tasks` nadal działają.
 
 - Repozytorium - https://github.com/Kvcpfer/PZL-Nowakowski-Kacper
 - Pull request - https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/6

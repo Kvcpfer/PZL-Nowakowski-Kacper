@@ -72,4 +72,4 @@ EF i HttpClient korzystają z await i CancellationToken. To pozwala nie blokowa�
 
 Unit sprawdza reguły i kontrolowane zależności. Service sprawdza współpracę z SQLite w pamięci. Api sprawdza cały potok przez TestServer. CI kompiluje, uruchamia testy, kontroluje format, buduje obraz i wykonuje próbę kontenera.
 
-Najłatwiej prześledzić przepływ w TaskEndpoints, TaskService, TaskRequestValidator i AppDbContext. Sprawdznie samego diagramu nie zastępuje odczytania tych metod.
+Główne kroki tego przepływu są w TaskEndpoints, TaskService, TaskRequestValidator i AppDbContext.

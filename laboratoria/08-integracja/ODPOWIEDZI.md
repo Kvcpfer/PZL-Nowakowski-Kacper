@@ -71,4 +71,4 @@ Atrybuty pochodzą z System.Text.Json.Serialization. DTO dopuszcza brakujące po
 | GET zakończony 400 | Trzeba poprawić dane żądania |
 | GET z przejściowym błędem sieci | Można rozważyć ograniczone ponowienie |
 
-Obecny klient nie wykonuje automatycznych ponowień. Jedno wywołanie daje najwyżej jedno żądanie HTTP. Przy 429 nie obciąża dalej dostawcy, a użytkownik otrzymuje informacjie o możliwości ponownej próby później.
+Obecny klient nie wykonuje automatycznych ponowień. Jedno wywołanie daje najwyżej jedno żądanie HTTP. Przy 429 nie obciąża dalej dostawcy, a użytkownik otrzymuje informację o możliwości ponownej próby później.

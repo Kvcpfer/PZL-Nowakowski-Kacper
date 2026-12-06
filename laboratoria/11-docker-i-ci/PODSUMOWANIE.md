@@ -11,7 +11,7 @@ Branch: `feature/docker-ci`
 
 Dodałem kontener i automatyczną weryfikację istniejącego TaskFlow. Kod aplikacji i jej reguły biznesowe pozostały bez zmian. Testy po kontrolowanym eksperymencie mają ponownie dokładnie tę samą treść co przed nim.
 
-Baseline lokalny: build Release z analizatorami Recommended, 0 błędów i ostrzeżeń oraz 71/71 testów. Wynik zapisano w .local/temat-11/baseline-build.log i baseline.trx. Zostały zachowane dwa ograniczone wyjątki analizatora z Tematu 10.
+Baseline lokalny: build Release z analizatorami Recommended, 0 błędów i ostrzeżeń oraz 71/71 testów. Wynik zapisałem w .local/temat-11/baseline-build.log i baseline.trx. Zostały zachowane dwa ograniczone wyjątki analizatora z Tematu 10.
 
 ## Dockerfile i kontekst
 
@@ -19,9 +19,9 @@ Dockerfile ma dwa etapy. Build używa mcr.microsoft.com/dotnet/sdk:10.0.404, wyk
 
 Najpierw kopiowany jest plik projektu i wspólna konfiguracja, więc cache restore może zostać wykorzystany po zmianie samych źródeł. global.json określa SDK 10.0.404 z rollForward=latestPatch i bez prerelease.
 
-.dockerignore wyklucza wszystko poza wymaganym katalogiem API, Dockerfile i trzema plikami konfiguracji budowania. Dodatkowe reguły odrzucają bin, obj, Git, IDE, bazy, logi, lokalne ustawienia oraz pliki z sekretami z katalogu API. Testy, wyniki, dokumentacja i .local nie trafiają do build context. Sprawdzono także osobny obraz etapu build, a nie tylko finalny obraz.
+.dockerignore wyklucza wszystko poza wymaganym katalogiem API, Dockerfile i trzema plikami konfiguracji budowania. Dodatkowe reguły odrzucają bin, obj, Git, IDE, bazy, logi, lokalne ustawienia oraz pliki z sekretami z katalogu API. Testy, wyniki, dokumentacja i .local nie trafiają do build context. Sprawdziłem także osobny obraz etapu build, a nie tylko finalny obraz.
 
-Lokalny kontekst źródeł miał około 81 kB. Finalny obraz ARM64 miał około 117 MB. W runtime nie ma SDK, źródeł C#, lokalnej bazy ani appsettings.Development.json. Nie zapisano sekretów w Dockerfile.
+Lokalny kontekst źródeł miał około 81 kB. Finalny obraz ARM64 miał około 117 MB. W runtime nie ma SDK, źródeł C#, lokalnej bazy ani appsettings.Development.json. Nie zapisałem sekretów w Dockerfile.
 
 Kontener działa z UID 1654. Katalog /data jest przygotowany dla tego użytkownika. Nie uruchamiam aplikacji jako root i nie dodaję specjalnych uprawnień kontenera.
 
@@ -76,7 +76,7 @@ Workflow ma contents: read. Nie używa klucza JWT, produkcyjnej bazy ani tokenu 
 
 W jednym zestawie danych PriorityStrategyTests zmieniłem oczekiwany priorytet dla 24 godzin z High na Low. Poprawna aplikacja nadal zwracała High. Log pokazał Expected: Low, Actual: High, 70 testów poprawnych, 1 błędny, 0 pominiętych i kod zakończenia 1.
 
-Restore i build przeszły. Krok Testy zakończył się failure. Formatowanie, Docker build, start oraz sprawdzenie kontenera zostały pominięte. Raport TRX mimo błędu zapisano jako artefakt. To potwierdza działanie quality gate, a nie tylko czerwony status wywołany dowolnym błędem konfiguracji.
+Restore i build przeszły. Krok Testy zakończył się failure. Formatowanie, Docker build, start oraz sprawdzenie kontenera zostały pominięte. Raport TRX mimo błędu zapisałem jako artefakt. To potwierdza działanie quality gate, a nie tylko czerwony status wywołany dowolnym błędem konfiguracji.
 
 Naprawa polegała na przywróceniu oczekiwania High w osobnym commicie. Nie zmieniano algorytmu priorytetu ani nie wyłączano testu.
 
@@ -100,8 +100,8 @@ Wynik: success. Wszystkie 71 testów przeszło, build i analizatory zgłosiły 0
 | Formatowanie | Poprawne |
 | Lokalna baza | SHA-256 bez zmian |
 
-Pierwsza próba uruchomienia wykazała, że skrypt kontrolny musi ponawiać także krótkie zerwanie połączenia podczas startu. Dodano obsługę ConnectionError w oczekiwaniu na health. Kolejne uruchomienia przeszły. Nie ukrywa to błędu odpowiedzi, bo po starcie treść i statusy są nadal sprawdzane.
+Pierwsza próba uruchomienia wykazała, że skrypt kontrolny musi ponawiać także krótkie zerwanie połączenia podczas startu. Dodałem obsługę ConnectionError w oczekiwaniu na health. Kolejne uruchomienia przeszły. Nie ukrywa to błędu odpowiedzi, bo po starcie treść i statusy są nadal sprawdzane.
 
-Zachowano logiczną historię Git: Docker, pipeline z jawną próbą błędu, naprawa oczekiwania oraz dokumentacja. Przegląd własnego PR w projekcie indywidualnym obejmuje konfigurację, zakres kontekstu, uprawnienia, brak zmian aplikacji, wyniki CI i brak sekretów. Nie przypisuję review drugiemu autorowi.
+Zachowałem logiczną historię Git: Docker, pipeline z jawną próbą błędu, naprawa oczekiwania oraz dokumentacja. Przegląd własnego PR w projekcie indywidualnym obejmuje konfigurację, zakres kontekstu, uprawnienia, brak zmian aplikacji, wyniki CI i brak sekretów. Nie przypisuję review drugiemu autorowi.
 
-Do oddania są repozytorium, PR oraz wyniki powyżej. Osobny WYNIK.md zawiera zestawienie dowodów, a SPRAWDZENIE.md prowadzi przez polecenia. Nie wymagano zrzutów, jeśli przekazano wynik. Nie tworzono PDF-ów. Sprawdznie starszej aplikacji na 5072 nie było częścią tego zadania.
+Do oddania są repozytorium, PR oraz wyniki powyżej. Osobny WYNIK.md zawiera zestawienie dowodów, a SPRAWDZENIE.md prowadzi przez polecenia.

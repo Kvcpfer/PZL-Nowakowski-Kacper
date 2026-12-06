@@ -40,7 +40,7 @@ W TaskFlow przykład SRP to oddzielenie `TaskEndpoints`, `TaskService` i `DueDat
 
 ## 4. Trzy strategie priorytetu
 
-Przygotowano osobny, uruchamialny przykład `StrategyDemo`. To ćwiczenie korzysta z własnego `PriorityData`, które zawiera termin, informację o ważnym kliencie i typ zadania. Model bazy TaskFlow nie ma jeszcze klienta ani typu zadania, dlatego te dane są wyraźnie oddzielone od encji aplikacji.
+Przygotowałem osobny, uruchamialny przykład `StrategyDemo`. To ćwiczenie korzysta z własnego `PriorityData`, które zawiera termin, informację o ważnym kliencie i typ zadania. Model bazy TaskFlow nie ma jeszcze klienta ani typu zadania, dlatego te dane są wyraźnie oddzielone od encji aplikacji.
 
 Wspólny kontrakt przykładu jest następujący.
 
@@ -84,4 +84,4 @@ W samej aplikacji działa strategia według terminu. Dodatkowo zwraca Low dla za
 | Opóźnione zadania z zestawem filtrów | Warto rozważyć metodę GetOverdueTasksAsync | Jedno miejsce definiuje filtry i znaczenie opóźnienia |
 | Zwykłe Add() | Nie dodaję osobnej warstwy | EF Core już udostępnia tę operację |
 
-Decyzja zależy od powtarzalności i złożoności zapytań, a nie od samej nazwy wzorca. W bieżącym TaskFlow pozostawiono bezpośrednie użycie `AppDbContext` w usłudze. To uproszczenie ogranicza liczbę klas i ułatwia sprawdznie kodu.
+Decyzja zależy od powtarzalności i złożoności zapytań, a nie od samej nazwy wzorca. W bieżącym TaskFlow pozostawiono bezpośrednie użycie `AppDbContext` w usłudze. To uproszczenie ogranicza liczbę klas i ułatwia sprawdzenie kodu.

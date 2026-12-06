@@ -12,16 +12,16 @@ Programowanie zaawansowane, laboratorium
 
 ## Wykonany zakres
 
-- Utworzono `TaskFlow.sln` i projekt ASP.NET Core `TaskFlow.Api`.
+- Utworzyłem `TaskFlow.sln` i projekt ASP.NET Core `TaskFlow.Api`.
 - Aplikacja uruchamia się i odpowiada przez HTTP.
-- Dodano encje `Project`, `TaskItem` i `Comment` z identyfikatorami.
-- Dodano relacje `Project 1:N TaskItem` i `TaskItem 1:N Comment`.
+- Dodałem encje `Project`, `TaskItem` i `Comment` z identyfikatorami.
+- Dodałem relacje `Project 1:N TaskItem` i `TaskItem 1:N Comment`.
 - Wprowadzono właściwości wymagane i opcjonalne oraz domyślne daty utworzenia.
-- Dodano enum `TaskStatus` z trzema wartościami.
-- Dodano osobne DTO `CreateTaskRequest` z czterema polami.
+- Dodałem enum `TaskStatus` z trzema wartościami.
+- Dodałem osobne DTO `CreateTaskRequest` z czterema polami.
 - Uzupełniono README o uruchomienie i sekcję Model domenowy.
-- Przygotowano diagram Mermaid zgodny z klasami.
-- Zmiany wykonano na osobnym branchu, w logicznych commitach.
+- Przygotowałem diagram Mermaid zgodny z klasami.
+- Zmiany wykonałem na osobnym branchu, w logicznych commitach.
 
 ## Diagram modelu
 
@@ -37,7 +37,7 @@ Klucze obce to `TaskItem.ProjectId` i `Comment.TaskItemId`. Zapis `0..*` oznacza
 
 Kompilacja Release z traktowaniem ostrzeżeń jako błędów przeszła bez błędów i ostrzeżeń. Projekt jest widoczny w solution. Uruchomienie według profilu `TaskFlow.Api` zwraca HTTP 200 i `{"application":"TaskFlow","status":"ok"}` pod adresem `http://127.0.0.1:5182/`.
 
-Sprawdzono połączenia obiektów przez referencje i kolekcje, status początkowy `Todo`, opcjonalne wartości `null` i daty UTC. Serializacja DTO zawiera pola `Title`, `Description`, `DueDate` i `ProjectId`.
+Sprawdziłem połączenia obiektów przez referencje i kolekcje, status początkowy `Todo`, opcjonalne wartości `null` i daty UTC. Serializacja DTO zawiera pola `Title`, `Description`, `DueDate` i `ProjectId`.
 
 ## Uruchomienie
 

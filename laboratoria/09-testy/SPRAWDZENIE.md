@@ -34,7 +34,7 @@ Unit ma 14 przypadków, Service 13, a Api 21. Unit sprawdza logikę z prostymi z
 dotnet test TaskFlow.sln -c Release --logger "trx;LogFileName=temat-9.trx" --results-directory .local/test-results
 ```
 
-TRX jest raportem testowym. Trafia do ignorowanego katalogu .local. Do oddania przygotowano podsumowanie Markdown i czytelny WYNIK.md.
+TRX jest raportem testowym. Trafia do ignorowanego katalogu .local. Do oddania przygotowałem podsumowanie Markdown i czytelny WYNIK.md.
 
 ## 4. Zrozum prosty przykład
 
@@ -54,4 +54,4 @@ TaskFlowFactory wybiera środowisko Testing. Przed uruchomieniem programu podmie
 
 Fabryka jest tworzona osobno w każdym teście i zamykana na końcu. Jej baza znika po zamknięciu połączenia. Zwykły plik taskflow.db pozostaje poza tym przepływem. Osobny test uruchamia dwa hosty i potwierdza niezależność ich danych.
 
-Sprawdznie błędnego scenariusza powinno skończyć się czerwonym wynikiem z nazwą konkretnego testu i oczekiwaną wartością. Do poprawienia jest przyczyna różnicy, a nie samo ukrycie nieudanego testu.
+Sprawdzenie błędnego scenariusza powinno skończyć się czerwonym wynikiem z nazwą konkretnego testu i oczekiwaną wartością. Do poprawienia jest przyczyna różnicy, a nie samo ukrycie nieudanego testu.

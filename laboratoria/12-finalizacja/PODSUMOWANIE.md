@@ -40,7 +40,7 @@ Szczegóły zadań i odpowiedzi pozostają w katalogach laboratoria/01-12. W tej
 - Formatowanie zgodne, model zgodny z migracją.
 - Demo: 15 spodziewanych odpowiedzi HTTP, w tym CRUD, JWT, 401, 403, 409 i reopen.
 - Kontener Production: build poprawny i 4/4 odpowiedzi kontrolnych.
-- Pierwszy CI Tematu 12 zakończony success. Link i szczegóły są w WYNIK.md; bieżący wynik końcowej gałęzi jest w PR.
+- Końcowy main przeszedł [CI nr 8](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/actions/runs/47645198196) po scaleniu PR #13.
 
 Demo ma osobną bazę i usuwa tylko własne zadanie. Zwykła baza aplikacji została zachowana. Tokeny, lokalne bazy i logi pozostają poza Git.
 
@@ -48,20 +48,20 @@ Demo ma osobną bazę i usuwa tylko własne zadanie. Zwykła baza aplikacji zost
 
 | Plik | Do czego służy |
 | --- | --- |
-| [DEMO.md](DEMO.md) | Uruchomienie, 15 operacji i pokaz w 7 minut |
-| [PREZENTACJA.md](PREZENTACJA.md) | Prezentacja w prostym Markdown |
-| [ARCHITEKTURA.md](ARCHITEKTURA.md) | Przepływ żądania i relacje encji |
-| [OBRONA.md](OBRONA.md) | Proste odpowiedzi i pojęcia do samodzielnej nauki |
-| [OGRANICZENIA.md](OGRANICZENIA.md) | Znane braki, ich wpływ i dalsze kroki |
-| [WKŁAD.md](WKŁAD.md) | Zakres projektu indywidualnego |
-| [WERYFIKACJA.md](WERYFIKACJA.md) | Decyzje i sposób sprawdzenia rozwiązań |
-| [WYNIK.md](WYNIK.md) | Zapis rzeczywistych kontroli i wynik CI |
-| [plan-b/README.md](plan-b/README.md) | Osobne screeny, schemat OpenAPI i plan awaryjny |
+| [DEMO.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/DEMO.md) | Uruchomienie, 15 operacji i pokaz w 7 minut |
+| [PREZENTACJA.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/PREZENTACJA.md) | Prezentacja w prostym Markdown |
+| [ARCHITEKTURA.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/ARCHITEKTURA.md) | Przepływ żądania i relacje encji |
+| [OBRONA.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/OBRONA.md) | Proste odpowiedzi i pojęcia do samodzielnej nauki |
+| [OGRANICZENIA.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/OGRANICZENIA.md) | Znane braki, ich wpływ i dalsze kroki |
+| [WKŁAD.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/WK%C5%81AD.md) | Zakres projektu indywidualnego |
+| [WERYFIKACJA.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/WERYFIKACJA.md) | Decyzje i sposób sprawdzenia rozwiązań |
+| [WYNIK.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/WYNIK.md) | Zapis rzeczywistych kontroli i wynik CI |
+| [plan-b/README.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/plan-b/README.md) | Osobne screeny, schemat OpenAPI i plan awaryjny |
 
 Główne README repozytorium opisuje wymagania, konfigurację, bazę, API, testy, Docker, CI, bezpieczeństwo i autora. Nie ma potrzeby instalowania Windows.
 
-## Stan gotowości
+## Pokaz
 
-Przygotowano kod, instrukcje, dokumentację, prezentację Markdown i zapis sprawdzenia. Przed oddaniem trzeba samodzielnie przećwiczyć pokaz i wyjaśnienie najważniejszych klas. Sprawdznie techniczne nie jest potwierdzeniem odbycia obrony.
+Demo-TaskFlow.command uruchamia API z osobną bazą i kalendarzem Stub. Skrypt scripts/demo_final.py wykonuje 15 operacji HTTP i usuwa utworzone zadanie. Scenariusz obejmuje CRUD, sprawdzenie uprawnień, konflikt Done i ponowne otwarcie.
 
-Materiały nie zostały przesłane do Moodle. Dostęp prowadzącego do prywatnego repozytorium wymaga ustalenia jego konta. Forma i termin indywidualnego omówienia w ramach ITS pozostają do potwierdzenia. Obowiązuje uzgodnienie z prowadzącym, a sam plik prezentacji nie zastępuje wymaganego omówienia.
+Prezentacja, instrukcja, architektura i wyniki są w laboratoria/12-finalizacja. Do materiałów dołączyłem osobne zrzuty Swaggera i odpowiedzi 401 oraz eksport OpenAPI.

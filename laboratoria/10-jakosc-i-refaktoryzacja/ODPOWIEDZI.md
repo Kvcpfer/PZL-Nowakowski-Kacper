@@ -213,7 +213,7 @@ Decyzja: severity=none tylko dla TaskFlow.Tests/**/*.cs w .editorconfig. Reguła
 
 Merge blokuje nieudany build, nieudany test, nowe nieprzeanalizowane ostrzeżenie, sekret, regresja reguły biznesowej albo niewyjaśniona zmiana kontraktu. Wymagam też przeglądu zmian i aktualnego raportu.
 
-Lokalne polecenia to build --warnaserror, dotnet test i dotnet format whitespace --verify-no-changes. Dwa wyjątki reguł mają konkretny zakres. Nie dodawałem zdalnego pipeline ani ochrony branch, to zakres następnego tematu. Jest to obecnie sprawdzana lokalnie zasada scalania, a nie deklaracja wymuszenia przez GitHub.
+Lokalne polecenia to build --warnaserror, dotnet test i dotnet format whitespace --verify-no-changes. Dwa wyjątki reguł mają konkretny zakres. W Temacie 10 kontrole były lokalne. Pipeline dodałem w Temacie 11. Ochrona gałęzi w ustawieniach GitHub nadal nie jest skonfigurowana.
 
 ## 19. Dług techniczny
 
@@ -241,4 +241,4 @@ To świadomy dług tylko wtedy, gdy decyzja, ryzyko i termin powrotu są znane. 
 - Extract Class: TaskRequestValidator.
 - Element pozostawiony: mała metoda ToResponse i proste zapytania EF. Obecne rozwiązanie nie potrzebuje kolejnej warstwy Repository.
 
-Wynik końcowy to 71/71 testów oraz build Recommended bez ostrzeżeń, z dwoma ograniczonymi wyjątkami reguł. Sprawdznie objęło też zgodność modelu i formatowanie.
+Wynik końcowy to 71/71 testów oraz build Recommended bez ostrzeżeń, z dwoma ograniczonymi wyjątkami reguł. Sprawdzenie objęło też zgodność modelu i formatowanie.

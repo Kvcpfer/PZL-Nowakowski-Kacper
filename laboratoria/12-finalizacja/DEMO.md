@@ -1,6 +1,6 @@
 # TaskFlow. Pokaz krok po kroku
 
-Demo przygotowano na macOS z .NET SDK 10.0.404. Windows ani maszyna wirtualna nie są potrzebne. Aplikacja ma API i Swagger, bez osobnego frontendu.
+Demo przygotowałem na macOS z .NET SDK 10.0.404. Windows ani maszyna wirtualna nie są potrzebne. Aplikacja ma API i Swagger, bez osobnego frontendu.
 
 ## 1. Przygotowanie przed pokazem
 
@@ -58,7 +58,7 @@ Skrypt odczytuje tokeny z lokalnego pliku i nie wypisuje ich. W terminalu pokazu
 | Brak rekordu | Odczyt usuniętego zadania daje 404 |
 | Lista po pokazie | Pozostałe zadania są zgodne ze stanem sprzed pokazu |
 
-Na końcu powinien pojawić się tekst `Pokaz zakończony: 15 odpowiedzi zgodnych z oczekiwaniem. Własne zadanie usunięto.` Wynik bez tokenów jest w `.local/temat-12/demo-wynik.json`. Sprawdznie pomija wyłącznie priorytet w porównaniu list, bo zależy on od bieżącego czasu. Skrypt nie usuwa cudzych zadań.
+Na końcu powinien pojawić się tekst `Pokaz zakończony: 15 odpowiedzi zgodnych z oczekiwaniem. Własne zadanie usunięto.` Wynik bez tokenów jest w `.local/temat-12/demo-wynik.json`. Sprawdzenie pomija wyłącznie priorytet w porównaniu list, bo zależy on od bieżącego czasu. Skrypt nie usuwa cudzych zadań.
 
 Tożsamość jest potwierdzana podpisanym tokenem JWT. Nie ma ekranu z loginem i hasłem ani produkcyjnego dostawcy tożsamości. Tokeny służą do lokalnych ćwiczeń. Gdy wygasną, zatrzymaj demo przez Control+C i uruchom Demo-TaskFlow.command ponownie.
 

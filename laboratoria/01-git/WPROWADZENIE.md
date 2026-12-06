@@ -5,7 +5,7 @@ Programowanie zaawansowane, laboratorium
 
 ## Środowisko
 
-Sprawdzenie wykonano 25 listopada 2026 na macOS ARM64.
+Sprawdzenie wykonałem 25 listopada 2026 na macOS ARM64.
 
 - Git 2.55.0.
 - .NET SDK 10.0.404.
@@ -16,14 +16,12 @@ W nowym terminalu działają polecenia `git --version` i `dotnet --version`. Ins
 
 ## Przygotowanie projektu
 
-Przygotowano README z opisem TaskFlow, planowanymi technologiami, autorem i statusem. Dodano `.gitignore` dla .NET oraz opis środowiska w `SRODOWISKO.md`. TaskFlow będzie API do organizowania projektów, zadań i komentarzy. Kod aplikacji powstaje w kolejnych tematach.
+Przygotowałem README z opisem TaskFlow, planowanymi technologiami, autorem i statusem. Dodałem `.gitignore` dla .NET oraz opis środowiska w `SRODOWISKO.md`. TaskFlow będzie API do organizowania projektów, zadań i komentarzy. Kod aplikacji powstaje w kolejnych tematach.
 
 ## Historia pracy
 
-W repozytorium istnieją gałęzie `main`, `feature/opis-projektu` i `feature/temat-1-git`. Historia obejmuje osobne zmiany reguł ignorowania, opisu aplikacji, środowiska, odpowiedzi i workflow Git. Oba pull requesty zostały scalone po zapisaniu uwag z przeglądu.
+W repozytorium istnieją gałęzie `main`, `feature/opis-projektu`, `feature/temat-1-git` i `feature/project-setup`. Historia obejmuje osobne zmiany reguł ignorowania, opisu aplikacji, środowiska, odpowiedzi i workflow Git. Oba pull requesty zostały scalone po zapisaniu uwag z przeglądu.
 
 - Repozytorium - https://github.com/Kvcpfer/PZL-Nowakowski-Kacper
 - Opis projektu i środowiska - https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/1
 - Odpowiedzi i workflow - https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/2
-
-Repozytorium jest prywatne. Prowadzący potrzebuje dostępu, aby obejrzeć pliki i historię.

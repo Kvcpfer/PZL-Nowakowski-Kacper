@@ -25,9 +25,9 @@ Endpoint wymaga JWT, także dla roli User. Odczytuje dane zadania przez ITaskSer
 
 Typed client ma BaseAddress i timeout z konfiguracji. Domyślnie jest to `http://127.0.0.1:5190/` oraz 5 sekund. Ustawienia są sprawdzane przy starcie. CancellationToken przechodzi od endpointu przez usługę do SendAsync i odczytu JSON. Anulowanie użytkownika nie jest zamieniane na timeout.
 
-DTO zewnętrzne jest osobne od własnego HolidayInfo. Klient sprawdza null, datę, rok, kraj i nazwę. Błędy integracji trafiają jako CalendarException do globalnego handlera z Tematu 7. Zachowano Problem Details, errorCode i traceId. Logi mają nazwane pola operacji, statusu dostawcy, przyczyny oraz czasu. Nie zapisują treści odpowiedzi ani danych uwierzytelniających.
+DTO zewnętrzne jest osobne od własnego HolidayInfo. Klient sprawdza null, datę, rok, kraj i nazwę. Błędy integracji trafiają jako CalendarException do globalnego handlera z Tematu 7. Zachowałem Problem Details, errorCode i traceId. Logi mają nazwane pola operacji, statusu dostawcy, przyczyny oraz czasu. Nie zapisują treści odpowiedzi ani danych uwierzytelniających.
 
-Dostępny jest StubExternalCalendarClient zwracający dane bez HTTP. Włącza go konfiguracja UseStub=true. Nie jest włączany automatycznie po awarii. Przy awarii odczyt zwraca kontrolowany problem, a tworzenie i edycja zadań pozostają dostępne. Nie dodano automatycznych retry ani cache.
+Dostępny jest StubExternalCalendarClient zwracający dane bez HTTP. Włącza go konfiguracja UseStub=true. Nie jest włączany automatycznie po awarii. Przy awarii odczyt zwraca kontrolowany problem, a tworzenie i edycja zadań pozostają dostępne. Nie dodałem automatycznych retry ani cache.
 
 ## Tabela przetestowanych scenariuszy
 
@@ -52,10 +52,10 @@ Dostępny jest StubExternalCalendarClient zwracający dane bez HTTP. Włącza go
 
 ## Weryfikacja
 
-1 grudnia 2026 kompilacja Release z --warnaserror przeszła bez błędów i ostrzeżeń. Skrypt sprawdz_integracje.py wykonał 35 żądań. Osobny program sprawdził 20 przypadków mappingu, błędów, timeoutu i anulowania. Tryb Stub potwierdzono w 11 żądaniach na osobnej bazie, bez działającej usługi HTTP.
+1 grudnia 2026 kompilacja Release z --warnaserror przeszła bez błędów i ostrzeżeń. Skrypt sprawdz_integracje.py wykonał 35 żądań. Osobny program sprawdził 20 przypadków mappingu, błędów, timeoutu i anulowania. Tryb Stub potwierdziłem w 11 żądaniach na osobnej bazie, bez działającej usługi HTTP.
 
-Sprawdzono rzeczywiste przerwanie żądania HTTP: integracja została anulowana, a inne żądanie aplikacji nie czekało na kalendarz. Logi miały status dostawcy, czas i TraceId w scope. JWT i surowy komunikat dostawcy nie znalazły się w logach ani odpowiedziach. Mock potwierdził też brak Authorization w żądaniach od klienta kalendarza.
+Sprawdziłem rzeczywiste przerwanie żądania HTTP: integracja została anulowana, a inne żądanie aplikacji nie czekało na kalendarz. Logi miały status dostawcy, czas i TraceId w scope. JWT i surowy komunikat dostawcy nie znalazły się w logach ani odpowiedziach. Mock potwierdził też brak Authorization w żądaniach od klienta kalendarza.
 
-Przeszło 91 wcześniejszych prób API, 61 prób JWT i dokumentacji oraz 34 próby błędów z Tematu 7. Demonstracja CRUD nadal działa. Model jest zgodny z migracją. Nie dodano tabel ani kolumn. Dane przykładowe zachowano.
+Przeszło 91 wcześniejszych prób API, 61 prób JWT i dokumentacji oraz 34 próby błędów z Tematu 7. Demonstracja CRUD nadal działa. Model jest zgodny z migracją. Nie dodałem tabel ani kolumn. Dane przykładowe zachowałem.
 
-Instrukcjia uruchomienia mocka, trybu Stub i sprawdzenia jest w `laboratoria/08-integracja/SPRAWDZENIE.md`. README ma sekcję Integracja z usługą zewnętrzną.
+Instrukcja uruchomienia mocka, trybu Stub i sprawdzenia jest w `laboratoria/08-integracja/SPRAWDZENIE.md`. README ma sekcję Integracja z usługą zewnętrzną.

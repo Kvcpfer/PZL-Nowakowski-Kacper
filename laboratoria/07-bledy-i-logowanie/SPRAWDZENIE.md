@@ -30,7 +30,7 @@ python3 laboratoria/07-bledy-i-logowanie/sprawdz_bledy.py
 
 Oczekiwany wynik to 34 poprawne odpowiedzi HTTP. Skrypt sprawdza walidację, brak zadania, konflikt Done, reopen, odmowę dostępu i 500. Porównuje traceId z nagłówkiem, sprawdza errorCode i format Problem Details. Tworzy jedno własne zadanie, a potem je usuwa.
 
-Jeśli pojawi się 401 zamiast oczekiwanego wyniku, przygotuj świeże tokeny i ponownie uruchom aplikację. Jeśli przy teście 500 otrzymasz 404, sprawdź, czy uruchomiono Development z opcją ErrorDemo.
+Jeśli pojawi się 401 zamiast oczekiwanego wyniku, przygotuj świeże tokeny i ponownie uruchom aplikację. Jeśli przy teście 500 otrzymasz 404, sprawdź, czy uruchomiłem Development z opcją ErrorDemo.
 
 ## 4. Powiąż odpowiedź z logiem
 
@@ -60,4 +60,4 @@ W sekcji Responses widać też schemat ProblemDetails. Odpowiedź 500 nie pokazu
 
 W pierwszym terminalu naciśnij Control+C. Przy kolejnym zwykłym starcie pomiń ErrorDemo. Logi i tokeny z `.local` pozostają wyłącznie lokalne. Do oddania służą pliki Markdown z katalogów `do-wyslania`.
 
-Sprawdznie na osobnej bazie potwierdziło również bezpieczne 500 w Production przy błędzie odczytu z bazy.
+Sprawdzenie na osobnej bazie potwierdziło również bezpieczne 500 w Production przy błędzie odczytu z bazy.

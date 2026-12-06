@@ -92,6 +92,6 @@ Do ćwiczeń zweryfikowałem osobny przykład CS8602 poza aplikacją. Kod return
 
 Projekt wykonuję indywidualnie. Code review jest przeglądem własnego PR: porównaniem zmian, reguł, wyników testów, nullable i zakresu wyjątków analizatora. Nie jest to akceptacja drugiego autora. W przeglądzie sprawdzam też brak sekretów i niezamierzonych zmian kontraktu.
 
-Pozostaje ograniczenie testów: obejmują wybrane scenariusze i nie dowodzą poprawności każdej możliwej odpowiedzi dostawcy. Nie dodawałem retry, cache ani zmiany integracji. Kolejny temat zacznie się osobno.
+Pozostaje ograniczenie testów: obejmują wybrane scenariusze i nie dowodzą poprawności każdej możliwej odpowiedzi dostawcy. Nie dodawałem retry, cache ani zmiany integracji.
 
-Surowe wyniki są w ignorowanym .local/temat-10, a ich zestawienie w WYNIK.md. Nie wymagano zrzutów ekranu. Do oddania przygotowano Markdown. Sprawdznie nie wymaga uruchamiania zwykłej bazy aplikacji.
+Surowe wyniki są w ignorowanym .local/temat-10, a ich zestawienie w WYNIK.md. Kontrole nie korzystają ze zwykłej bazy aplikacji.

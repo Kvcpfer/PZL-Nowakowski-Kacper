@@ -7,7 +7,7 @@ Programowanie zaawansowane, laboratorium
 
 | Sytuacja | Rodzaj problemu | Powód |
 | --- | --- | --- |
-| Złe hasło | Authentication | Nie potwierdzono tożsamości |
+| Złe hasło | Authentication | Nie potwierdziłem tożsamości |
 | Token wygasł | Authentication | Token nie jest już ważnym potwierdzeniem tożsamości |
 | Brak roli Admin | Authorization | Użytkownik jest rozpoznany, ale nie ma wymaganej roli |
 | Token nie został przesłany | Authentication | Żądanie nie dostarczyło potwierdzenia tożsamości |
@@ -24,7 +24,7 @@ Uwierzytelnianie ustala, kim jest użytkownik. Autoryzacja sprawdza, czy może w
 | Poprawny token bez wymaganej roli | 403 Forbidden |
 | Poprawny token bez wymaganego claim | 403 Forbidden |
 
-401 oznacza brak poprawnego uwierzytelnienia. 403 oznacza odmowę mimo rozpoznanej tożsamości. W TaskFlow potwierdzono oba przypadki.
+401 oznacza brak poprawnego uwierzytelnienia. 403 oznacza odmowę mimo rozpoznanej tożsamości. W TaskFlow potwierdziłem oba przypadki.
 
 ## 3. Role
 
@@ -55,7 +55,7 @@ options.AddPolicy("CanManageProjects", policy => policy
 
 Rola określa ogólną funkcję użytkownika, a claim potwierdza konkretny zakres. Taka polityka może chronić operacje zmiany projektu zespołu. Przy obsłudze wielu zespołów potrzebne byłoby też sprawdzenie, czy użytkownik ma dostęp do danego projektu.
 
-W działającym API zadań zastosowano analogiczną politykę CanWriteTasks, wymagającą uwierzytelnienia i `permission=tasks.write`. CanManageProjects powyżej jest odpowiedzią projektową do ćwiczenia.
+W działającym API zadań zastosowałem analogiczną politykę CanWriteTasks, wymagającą uwierzytelnienia i `permission=tasks.write`. CanManageProjects powyżej jest odpowiedzią projektową do ćwiczenia.
 
 ## 5. Ochrona tokenu
 
@@ -69,4 +69,4 @@ W działającym API zadań zastosowano analogiczną politykę CanWriteTasks, wym
 
 Samo usunięcie ujawnionego sekretu z pliku nie usuwa go z historii Git. Trzeba traktować go jako ujawniony i zmienić odpowiednie dane dostępowe. JWT jest podpisany, ale jego payload nie jest automatycznie zaszyfrowany, więc nie należy umieszczać w nim haseł.
 
-W ćwiczeniu TaskFlow tokeny są ważne 30 minut. Klucz jest w user-secrets, a `.local/tokens.json` jest poza śledzonymi plikami. Takie sprawdznie ogranicza ryzyko przypadkowego dodania tokenu do oddawanych materiałów.
+W ćwiczeniu TaskFlow tokeny są ważne 30 minut. Klucz jest w user-secrets, a `.local/tokens.json` jest poza śledzonymi plikami. Takie sprawdzenie ogranicza ryzyko przypadkowego dodania tokenu do oddawanych materiałów.

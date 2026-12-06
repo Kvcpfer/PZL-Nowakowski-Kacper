@@ -19,4 +19,4 @@ Stan: 6 grudnia 2026. Projekt służy do demonstracji materiału laboratoryjnego
 | Brak branch protection | Zielony check nie jest administracyjnie wymagany do merge | Sprawdzać CI i review przed scaleniem | Ustawić ochronę gałęzi po uzgodnieniu |
 | Retencja artefaktów CI wynosi 7 dni | TRX może wygasnąć przed omówieniem | Zachować wynik w Markdown i link do run | Dostosować retencję do terminu oddania |
 
-Nie stwierdzono blokującego błędu w przećwiczonym przepływie. Lista nie oznacza produkcyjnej gotowości ani gwarancji braku innych błędów. Sprawdznie objęło opisane testy i scenariusze.
+Nie stwierdzono blokującego błędu w przećwiczonym przepływie. Lista nie oznacza produkcyjnej gotowości ani gwarancji braku innych błędów. Sprawdzenie objęło opisane testy i scenariusze.

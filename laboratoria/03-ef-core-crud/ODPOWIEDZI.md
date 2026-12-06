@@ -111,4 +111,4 @@ Przy pobraniu encji do edycji kontekst śledzi jej stan. Po zmianie właściwoś
 
 Przy odczycie wyłącznie do prezentacji można użyć `AsNoTracking`. Kontekst nie zaczyna wtedy śledzić obiektów zwróconych przez zapytanie. Takie odczytanie ma sens na liście zadań, gdy potrzebne są tylko dane do wyświetlenia.
 
-W demonstracji odczytane przez `AsNoTracking` zadanie ma stan `Detached`. Do zmiany statusu pobierana jest encja śledzona. To sprawdznie pokazuje różnicę między odczytem i edycją.
+W demonstracji odczytane przez `AsNoTracking` zadanie ma stan `Detached`. Do zmiany statusu pobierana jest encja śledzona. To sprawdzenie pokazuje różnicę między odczytem i edycją.
