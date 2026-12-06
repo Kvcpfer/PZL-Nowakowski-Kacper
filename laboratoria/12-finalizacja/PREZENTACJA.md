@@ -22,7 +22,7 @@ Do pokazu służy Demo-TaskFlow.command, a do przeglądania operacji Swagger UI.
 
 Endpoint przyjmuje żądanie i dobiera odpowiedź HTTP. TaskService pilnuje reguł i korzysta z AppDbContext. Osobna strategia oblicza priorytet, a klient kalendarza obsługuje zależność HTTP.
 
-Zależności są przekazywane przez konstruktor. Diagram przepływu jest w ARCHITEKTURA.md. Nie dodano Repository, bo obecne zapytania są proste.
+Zależności są przekazywane przez konstruktor. Diagram przepływu jest w ARCHITEKTURA.md. Nie dodałem Repository, bo obecne zapytania są proste.
 
 ## 4. Model i baza
 
@@ -76,7 +76,7 @@ Pipeline wykonuje restore, build, 71 testów, formatowanie, budowę i sprawdzeni
 
 WERYFIKACJA.md opisuje decyzje oraz sposób sprawdzenia rozwiązania. WYNIK.md zawiera rzeczywiste wyniki. Demo wykonuje 15 żądań: CRUD, tożsamość, 401, 403, 409, reopen, kalendarz i 404 po usunięciu.
 
-Plan B obejmuje zrzuty, OpenAPI, diagram i zapis wyników. Instrukcja siedmiominutowego pokazu jest w DEMO.md. Sprawdznie automatyczne nie zastępuje odpowiedzi na pytania prowadzącego.
+Plan B obejmuje zrzuty, OpenAPI, diagram i zapis wyników. Scenariusz pokazu jest w DEMO.md.
 
 ## 13. Ograniczenia i dalszy rozwój
 
@@ -88,4 +88,4 @@ Najpierw można dodać właściciela i kontrolę dostępu do rekordu, potem pros
 
 Przedmiot jest realizowany indywidualnie. WKŁAD.md wskazuje obszary projektu i to, co trzeba umieć wyjaśnić. OBRONA.md pomaga przygotować odpowiedzi własnymi słowami.
 
-Materiały są gotowe do przejrzenia. Termin i forma omówienia w ramach ITS pozostają do ustalenia z prowadzącym. Ten dokument nie potwierdza odbycia obrony.
+Projekt realizuję indywidualnie. Zakres poszczególnych części opisałem w WKŁAD.md.

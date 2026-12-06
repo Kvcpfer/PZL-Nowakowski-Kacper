@@ -1,6 +1,6 @@
 # Środowisko projektu
 
-Sprawdzenie wykonano 25 listopada 2026 na macOS z procesorem Apple ARM64.
+Sprawdzenie wykonałem 25 listopada 2026 na macOS z procesorem Apple ARM64.
 
 | Narzędzie | Wersja lub informacja |
 | --- | --- |

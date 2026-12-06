@@ -38,4 +38,4 @@ Wyniki testów odczytano z rzeczywistych raportów TRX.
 
 Przy sprawdzaniu użyto SQLite w pamięci, testowego hosta i odpowiedzi HTTP w pamięci. Nie był potrzebny serwer kalendarza, ważny JWT ani Docker. Testy nie zmieniały zwykłej bazy.
 
-Surowe logi to baseline-build.log, baseline-tests.log, analysis-przed.log, baseline-rozszerzony-build.log, baseline-rozszerzony-tests.log, analysis-po.log, final-build.log, final-tests.log, model.log, logi.jsonl oraz nullable-przed.log i nullable-po.log. Wszystkie są lokalnie w .local/temat-10. Raport formatowania to format.json. Sprawdznie można odtworzyć poleceniami z SPRAWDZENIE.md.
+Surowe logi to baseline-build.log, baseline-tests.log, analysis-przed.log, baseline-rozszerzony-build.log, baseline-rozszerzony-tests.log, analysis-po.log, final-build.log, final-tests.log, model.log, logi.jsonl oraz nullable-przed.log i nullable-po.log. Wszystkie są lokalnie w .local/temat-10. Raport formatowania to format.json. Sprawdzenie można odtworzyć poleceniami z SPRAWDZENIE.md.

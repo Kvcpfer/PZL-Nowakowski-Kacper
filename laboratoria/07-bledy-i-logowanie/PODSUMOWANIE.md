@@ -59,7 +59,7 @@ Treść requestu, query string, tokeny i klucz JWT nie są zapisywane przez doda
 
 ## Sprawdzenie
 
-29 listopada 2026 wykonano:
+29 listopada 2026 wykonałem:
 
 - Kompilację Release z `--warnaserror`: 0 błędów i 0 ostrzeżeń.
 - 34 żądania ze skryptu `sprawdz_bledy.py`, w tym 400, 404, 409 i dwa 500.
@@ -69,4 +69,4 @@ Treść requestu, query string, tokeny i klucz JWT nie są zapisywane przez doda
 - 9 żądań w osobnej instancji Production, w tym awarię testowej bazy. Oba podejścia zwróciły bezpieczne 500.
 - Demonstrację CRUD i zgodność modelu z migracją.
 
-Baza użytkowa zachowała jeden projekt, dwa zadania i komentarz. Nie zmieniałem schematu ani migracji. Instrukcjia uruchomienia testu i analizy logu jest w `laboratoria/07-bledy-i-logowanie/SPRAWDZENIE.md`.
+Baza użytkowa zachowała jeden projekt, dwa zadania i komentarz. Nie zmieniałem schematu ani migracji. Instrukcja uruchomienia testu i analizy logu jest w `laboratoria/07-bledy-i-logowanie/SPRAWDZENIE.md`.

@@ -11,9 +11,9 @@ Programowanie zaawansowane, laboratorium
 
 ## Wykonany zakres
 
-Dodano `ITaskService` i `TaskService`. Usługa otrzymuje `AppDbContext` oraz `ITaskPriorityStrategy` przez konstruktor. Jest zarejestrowana jako Scoped. Kontekst również ma Scoped. Bezstanowa strategia `DueDatePriorityStrategy` ma Singleton.
+Dodałem `ITaskService` i `TaskService`. Usługa otrzymuje `AppDbContext` oraz `ITaskPriorityStrategy` przez konstruktor. Jest zarejestrowana jako Scoped. Kontekst również ma Scoped. Bezstanowa strategia `DueDatePriorityStrategy` ma Singleton.
 
-Z demonstracji CRUD z Tematu 3 przeniesiono tworzenie, odczyt, zmianę statusu, zapis i usunięcie zadania. Demonstracja wywołuje teraz usługę. Dodano cienkie endpointy, które obsługują HTTP i korzystają z tego samego interfejsu.
+Z demonstracji CRUD z Tematu 3 przeniosłem tworzenie, odczyt, zmianę statusu, zapis i usunięcie zadania. Demonstracja wywołuje teraz usługę. Dodałem cienkie endpointy, które obsługują HTTP i korzystają z tego samego interfejsu.
 
 ```text
 Żądanie HTTP
@@ -33,7 +33,7 @@ Sprawdzany jest też tytuł, długość opisu, istnienie projektu i jego stan ar
 
 SRP jest widoczne w rozdzieleniu obsługi HTTP, operacji zadań i algorytmu priorytetu. DIP jest widoczne w użyciu `ITaskService` przez API oraz `ITaskPriorityStrategy` przez usługę. DTO odpowiedzi nie ujawnia powiązań nawigacyjnych encji.
 
-Strategy wydziela priorytet według terminu. Nie dodano Repository, ponieważ zapytania są proste i skupione w jednej usłudze. Przy powtarzających się raportach lub złożonych filtrach warto ponownie ocenić tę decyzję. Factory i Adapter nie były potrzebne w obecnym zakresie.
+Strategy wydziela priorytet według terminu. Nie dodałem Repository, ponieważ zapytania są proste i skupione w jednej usłudze. Przy powtarzających się raportach lub złożonych filtrach warto ponownie ocenić tę decyzję. Factory i Adapter nie były potrzebne w obecnym zakresie.
 
 ## API
 
@@ -50,16 +50,16 @@ Strategy wydziela priorytet według terminu. Nie dodano Repository, ponieważ za
 
 28 listopada 2026 kompilacja Release z `--warnaserror` przeszła z 0 błędów i 0 ostrzeżeń. Model pozostał zgodny z migracją. Demonstracja CRUD zadziałała po refaktoryzacji i pozostawiła dane przykładowe.
 
-- Sprawdzono 39 przypadków usług, DI i strategii na osobnej bazie SQLite w pamięci.
-- Potwierdzono wspólną usługę w jednym zakresie DI i nowe obiekty Scoped w drugim zakresie.
-- Potwierdzono blokadę cofnięcia Done i jawne ponowne otwarcie.
-- Sprawdzono brak rekordu, błędne dane, archiwalny projekt oraz usunięcie komentarzy wraz z zadaniem.
+- Sprawdziłem 39 przypadków usług, DI i strategii na osobnej bazie SQLite w pamięci.
+- Potwierdziłem wspólną usługę w jednym zakresie DI i nowe obiekty Scoped w drugim zakresie.
+- Potwierdziłem blokadę cofnięcia Done i jawne ponowne otwarcie.
+- Sprawdziłem brak rekordu, błędne dane, archiwalny projekt oraz usunięcie komentarzy wraz z zadaniem.
 - Podmieniono strategię w sprawdzeniu usługi bez zmiany jej kodu.
-- Sprawdzono granice priorytetu po jednym i trzech dniach.
-- Potwierdzono 21 odpowiedzi HTTP na osobnym pliku bazy.
-- Uruchomiono trzy strategie z ćwiczenia utrwalającego.
+- Sprawdziłem granice priorytetu po jednym i trzech dniach.
+- Potwierdziłem 21 odpowiedzi HTTP na osobnym pliku bazy.
+- Uruchomiłem trzy strategie z ćwiczenia utrwalającego.
 
-Wyniki potwierdzają działanie po zmianie podziału odpowiedzialności. Dokumentacjia w README opisuje lifetime, wzorce i decyzję dotyczącą Repository.
+README opisuje lifetime, wzorce i decyzję dotyczącą Repository.
 
 Uruchomienie aplikacji z katalogu repozytorium.
 

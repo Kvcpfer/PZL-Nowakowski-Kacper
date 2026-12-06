@@ -82,4 +82,4 @@ Down usuwa kontener i sieć, zachowując wolumen danych. Nie dodawaj -v, jeśli 
 
 W błędnym przebiegu porównaj nazwę testu, hours=24, Expected=Low i Actual=High. Po naprawie oczekiwanie znów wynosi High. Nie zmieniano reguły aplikacji.
 
-W razie niepowodzenia najpierw sprawdź pierwszy błędny krok i jego log, następnie raport TRX. Nie zaznaczaj continue-on-error dla wymaganych kontroli. Sprawdznie należy odtwarzać dla tego samego commitu.
+W razie niepowodzenia najpierw sprawdź pierwszy błędny krok i jego log, następnie raport TRX. Nie zaznaczaj continue-on-error dla wymaganych kontroli. Sprawdzenie należy odtwarzać dla tego samego commitu.

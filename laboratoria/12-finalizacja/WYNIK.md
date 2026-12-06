@@ -21,7 +21,7 @@ Lokalny raport TRX jest w ignorowanym `.local/temat-12/final.trx`, build w `buil
 
 ## Rzeczywiste demo HTTP
 
-Uruchomiono Demo-TaskFlow.command z osobną bazą i jawnym Stub. Następnie scripts/demo_final.py wykonał 15 odpowiedzi zgodnych z oczekiwaniem:
+Uruchomiłem Demo-TaskFlow.command z osobną bazą i jawnym Stub. Następnie scripts/demo_final.py wykonał 15 odpowiedzi zgodnych z oczekiwaniem:
 
 | Status | Liczba | Przykład |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Uruchomiono Demo-TaskFlow.command z osobną bazą i jawnym Stub. Następnie scri
 
 Dla błędów skrypt sprawdził application/problem+json i zgodność traceId z X-Trace-Id. Dla 409 sprawdził TASK_ALREADY_COMPLETED. Dla kalendarza sprawdził isHoliday=true i source=Stub. Porównanie list przed i po potwierdziło zachowanie pozostałych danych, z pominięciem wyliczanego priorytetu. Własne zadanie usunięto.
 
-Wynik bez tokenów zapisano w `.local/temat-12/demo-wynik.json`. Przegląd logu demo nie wykazał wartości użytych tokenów. Nie jest to deklaracja pełnego audytu bezpieczeństwa.
+Wynik bez tokenów zapisałem w `.local/temat-12/demo-wynik.json`. Przegląd logu demo nie wykazał wartości użytych tokenów. Nie jest to deklaracja pełnego audytu bezpieczeństwa.
 
 ## Kontener
 
@@ -43,9 +43,9 @@ Projekt Compose taskflow-temat12 używał osobnego wolumenu i portu 5184. Health
 
 ## GitHub Actions
 
-Pierwszy zweryfikowany przebieg Tematu 12 to [run nr 6](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/actions/runs/47643885804), commit `ed2e8d246c087f48536fc43ef4ae36005a9e2769`. Status: completed, conclusion: success. Job [Build, test i Docker](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/actions/runs/47643885804/job/146064255008) zakończył wszystkie wymagane kroki poprawnie.
+[Run nr 8](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/actions/runs/47645198196) dla main `9abd74a62a68a78a9af0ebcb1709bea99de305df` zakończył się success 6 grudnia 2026. Przeszły build, analizatory, 71 testów, formatowanie, budowa obrazu, start i kontrola kontenera.
 
-Z rzeczywistych logów:
+Wyciąg z logu:
 
 ```text
 0 Warning(s)
@@ -54,8 +54,4 @@ Passed! - Failed: 0, Passed: 71, Skipped: 0, Total: 71
 Kontener: health 200, chronione API 401, dokumentacja w Production 404. Poprawne 4/4.
 ```
 
-To zapis konkretnego przebiegu, wykonany przed późniejszymi zmianami dokumentacji. Bieżący wynik końcowej gałęzi można sprawdzić w [PR #13](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/13), a wynik main po scaleniu w [Actions](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/actions). Przed scaleniem wymagany jest poprawny przebieg bieżącego commitu.
-
-## Zakres potwierdzenia
-
-Sprawdznie potwierdza opisane scenariusze i wyniki narzędzi. Nie potwierdza odbycia obrony, wysłania pracy do Moodle ani samodzielnego opanowania wyjaśnień. To pozostaje do wykonania przed końcowym zaliczeniem.
+Szczegóły zmian finalizacji są w [PR #13](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/13). Wynik dotyczy opisanych scenariuszy i wersji aplikacji.

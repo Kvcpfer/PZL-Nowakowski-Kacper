@@ -148,4 +148,4 @@ U mnie zapisywany artefakt wyniki-testow zawiera TRX i jest przechowywany 7 dni.
 - Raport TRX jest wysyłany jako artefakt również po nieudanym teście.
 - Dalsze rozszerzenia mogłyby objąć zatwierdzoną publikację obrazu i ochronę gałęzi. Nie są częścią tego oddania.
 
-Sprawdznie quality gate obejmuje rzeczywisty failed run po celowym błędzie jednej asercji oraz poprawny run po jej przywróceniu. Wyniki i linki są w WYNIK.md.
+Sprawdzenie quality gate obejmuje rzeczywisty failed run po celowym błędzie jednej asercji oraz poprawny run po jej przywróceniu. Wyniki i linki są w WYNIK.md.

@@ -5,7 +5,7 @@ Data: 1 grudnia 2026
 Repozytorium: https://github.com/Kvcpfer/PZL-Nowakowski-Kacper
 Pull request: https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/10
 
-Raport przygotowano z wyników TRX dwóch rzeczywistych uruchomień.
+Raport przygotowałem z wyników TRX dwóch rzeczywistych uruchomień.
 
 | Grupa | Uruchomione | Poprawne | Błędne | Pominięte |
 | --- | --- | --- | --- | --- |
@@ -27,4 +27,4 @@ Polecenie odtwarzające wynik:
 dotnet test TaskFlow.sln -c Release --logger "trx;LogFileName=temat-9.trx" --results-directory .local/test-results
 ```
 
-Lokalne raporty to .local/test-results/temat-9.trx i temat-9-powtorzenie.trx. Sprawdznie nie wymagało działającego serwera ani aktywnego tokenu.
+Lokalne raporty to .local/test-results/temat-9.trx i temat-9-powtorzenie.trx. Sprawdzenie nie wymagało działającego serwera ani aktywnego tokenu.

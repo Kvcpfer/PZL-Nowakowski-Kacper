@@ -27,4 +27,4 @@ Branch: `feature/external-api-integration`
 
 Mock i stub zawierają tylko dwa święta testowe: 1 stycznia i 25 grudnia. Nie jest to pełny kalendarz dni wolnych.
 
-Sprawdznie objęło 35 odpowiedzi HTTP integracji, 20 przypadków klienta i 11 odpowiedzi trybu stub. Dokładne polecenia są w `laboratoria/08-integracja/SPRAWDZENIE.md`.
+Sprawdzenie objęło 35 odpowiedzi HTTP integracji, 20 przypadków klienta i 11 odpowiedzi trybu stub. Dokładne polecenia są w `laboratoria/08-integracja/SPRAWDZENIE.md`.

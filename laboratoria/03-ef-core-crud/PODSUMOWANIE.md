@@ -11,7 +11,7 @@ Programowanie zaawansowane, laboratorium
 
 ## Wykonany zakres
 
-Dodano EF Core 10.0.15 z providerem SQLite. `AppDbContext` jest zarejestrowany w `Program.cs` i udostępnia `Projects`, `Tasks` oraz `Comments`. Konfiguracja połączenia wskazuje lokalny plik `TaskFlow.Api/taskflow.db`.
+Dodałem EF Core 10.0.15 z providerem SQLite. `AppDbContext` jest zarejestrowany w `Program.cs` i udostępnia `Projects`, `Tasks` oraz `Comments`. Konfiguracja połączenia wskazuje lokalny plik `TaskFlow.Api/taskflow.db`.
 
 Migracja `InitialCreate` odtwarza tabele, klucze i dane przykładowe. Connection string do SQLite jest zapisany bez hasła. Git pomija bazę, jej pliki robocze i lokalne sekrety.
 
@@ -54,9 +54,9 @@ Zwykłe uruchomienie aplikacji odbywa się przez `dotnet run --project TaskFlow.
 
 ## Wyniki sprawdzenia
 
-Sprawdzenie wykonano 26 listopada 2026. Kompilacja Release zakończyła się bez błędów i ostrzeżeń. Model jest zgodny z zapisaną migracją.
+Sprawdzenie wykonałem 26 listopada 2026. Kompilacja Release zakończyła się bez błędów i ostrzeżeń. Model jest zgodny z zapisaną migracją.
 
-- Odtworzono bazę w osobnym, pustym pliku.
+- Odtworzyłem bazę w osobnym, pustym pliku.
 - Demonstracja dodała projekt, zadanie i komentarz.
 - Odczyt zwrócił 3 zadania, w tym 2 o statusie `Todo`, oraz 1 zadanie nowego projektu.
 - `AsNoTracking` zwróciło encję w stanie `Detached`.
@@ -64,6 +64,6 @@ Sprawdzenie wykonano 26 listopada 2026. Kompilacja Release zakończyła się bez
 - Usunięty komentarz przestał istnieć.
 - Ponowne uruchomienie demonstracji również się powiodło.
 - Po zakończeniu zostały dane przykładowe - 1 projekt, 2 zadania i 1 komentarz.
-- Sprawdzono wymagane pole nazwy, klucze obce, blokadę usuwania projektu i kaskadowe usuwanie komentarzy.
+- Sprawdziłem wymagane pole nazwy, klucze obce, blokadę usuwania projektu i kaskadowe usuwanie komentarzy.
 
-Zebrane wyniki potwierdzają działanie zapisu i odczytu. Dalsza walidacjia danych będzie rozwijana razem z warstwą usług i API.
+Walidację danych rozbudowano później w Tematach 4 i 5, razem z usługą i API.

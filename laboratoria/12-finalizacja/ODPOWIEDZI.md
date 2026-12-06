@@ -38,7 +38,7 @@ Taka asercja zawsze przechodzi i nic nie mówi o aplikacji. Test reguły Done po
 
 ## 7. Trzy przykładowe wpisy w rejestrze
 
-To przykłady formy oceny propozycji, a nie deklaracja, kto przygotował dany fragment.
+Przykładowe oceny propozycji:
 
 | Obszar | Propozycja | Kontrola | Decyzja |
 | --- | --- | --- | --- |
@@ -76,7 +76,7 @@ Pozostałe ograniczenia są w OGRANICZENIA.md.
 
 ## 13. Plan B
 
-Folder plan-b zawiera osobne zrzuty Swaggera i odpowiedzi 401 oraz zapis OpenAPI. WYNIK.md zachowuje liczbę testów i wynik kontroli, a ARCHITEKTURA.md diagram. Link do zakończonego CI pozwala obejrzeć logi bez uruchamiania lokalnej aplikacji. Te pliki pokazują zapisany wynik z podanej daty. Nie udają bieżącego uruchomienia.
+Folder plan-b zawiera osobne zrzuty Swaggera i odpowiedzi 401 oraz zapis OpenAPI. WYNIK.md zachowuje liczbę testów i wynik kontroli, a ARCHITEKTURA.md diagram. Link do zakończonego CI pozwala obejrzeć logi bez uruchamiania lokalnej aplikacji. Pliki pokazują zapisany wynik z 6 grudnia 2026.
 
 ## 14. Pytania do obrony
 
@@ -84,4 +84,4 @@ DTO oddziela kontrakt od encji bazy. DI przekazuje zależności przez konstrukto
 
 ## 15. Audyt końcowy
 
-Sprawdznie: build Release 0 błędów i ostrzeżeń, 71/71 testów, formatowanie i model migracji zgodne. Osobne demo daje 15 spodziewanych odpowiedzi, kontener 4/4. README, dokumentacja API, ograniczenia i prezentacja są przygotowane. Bieżący wynik CI oraz odnośniki są w WYNIK.md. Kontrola zmian obejmuje brak aktywnych tokenów i kluczy w publikowanych plikach. Osobno pozostają własna próba omówienia, wysłanie materiałów i ustalenie terminu obrony.
+Sprawdzenie: build Release 0 błędów i ostrzeżeń, 71/71 testów, formatowanie i model migracji zgodne. Osobne demo daje 15 spodziewanych odpowiedzi, kontener 4/4. README, dokumentacja API, ograniczenia i prezentacja są przygotowane. Końcowy main przeszedł CI w run nr 8. Odnośnik jest w materiałach końcowych. Kontrola zmian obejmuje brak aktywnych tokenów i kluczy w publikowanych plikach. Osobno pozostają własna próba omówienia, wysłanie materiałów i ustalenie terminu obrony.

@@ -81,4 +81,4 @@ PUT zastępuje edytowalne pola. Pominięte Description oraz DueDate są ustawian
 
 Duży zespół może też poprawnie korzystać z Minimal API, jeżeli ustali moduły, grupy tras i wspólne zasady. Wybór zależy od projektu i doświadczenia zespołu.
 
-W TaskFlow pozostawiłem Minimal API jako główny wariant. Kontroler porównawczy ma GET listy i GET po ID. Obydwa podejścia wywołują tę samą usługę i zwracają te same DTO. Porówanie nie wymaga kopiowania reguł biznesowych do kontrolera.
+W TaskFlow pozostawiłem Minimal API jako główny wariant. Kontroler porównawczy ma GET listy i GET po ID. Obydwa podejścia wywołują tę samą usługę i zwracają te same DTO. Porównanie nie wymaga kopiowania reguł biznesowych do kontrolera.

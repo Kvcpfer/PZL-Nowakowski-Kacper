@@ -1,6 +1,6 @@
 # TaskFlow. Przygotowanie do omówienia
 
-Najpierw uruchom DEMO.md. Potem otwórz wskazane klasy i spróbuj odpowiedzieć bez czytania. Poniższe odpowiedzi są pomocą do nauki. Nie potwierdzają jeszcze samodzielnego opanowania materiału.
+Poniżej najważniejsze pojęcia i decyzje zastosowane w TaskFlow.
 
 ## 1. Co robi aplikacja?
 
@@ -24,7 +24,7 @@ DI tworzy obiekty i przekazuje im zależności, np. AppDbContext w konstruktorze
 
 ## 6. Gdzie jest Strategy i dlaczego nie ma Repository?
 
-ITaskPriorityStrategy oddziela algorytm priorytetu od usługi. DueDatePriorityStrategy wylicza wynik na podstawie terminu i otrzymanego czasu. Repository nie dodano, bo proste zapytania są już skupione w TaskService, a EF ma DbContext i DbSet. Dodatkowa warstwa obecnie powtarzałaby operacje.
+ITaskPriorityStrategy oddziela algorytm priorytetu od usługi. DueDatePriorityStrategy wylicza wynik na podstawie terminu i otrzymanego czasu. Repository nie dodałem, bo proste zapytania są już skupione w TaskService, a EF ma DbContext i DbSet. Dodatkowa warstwa obecnie powtarzałaby operacje.
 
 ## 7. Jak działa model bazy?
 
@@ -74,7 +74,7 @@ Nie wszystkie 71 przypadków sprawdzają prawdziwy podpis JWT. Większość test
 
 ## 18. Co zmieniła refaktoryzacja?
 
-Wspólna walidacja trafiła do TaskRequestValidator i TaskLimits. Klient kalendarza ma osobne sprawdzanie statusu i mapping. LoggerMessage zachował pola logów. Przed zmianami dodano testy ochronne, a po nich zestaw nadal ma 71 poprawnych przypadków. Refaktoryzacja ma uprościć kod bez zmiany zachowania.
+Wspólna walidacja trafiła do TaskRequestValidator i TaskLimits. Klient kalendarza ma osobne sprawdzanie statusu i mapping. LoggerMessage zachował pola logów. Przed zmianami dodałem testy ochronne, a po nich zestaw nadal ma 71 poprawnych przypadków. Refaktoryzacja ma uprościć kod bez zmiany zachowania.
 
 ## 19. Co daje quality gate?
 
@@ -90,4 +90,4 @@ Skonfigurować produkcyjną tożsamość, uprawnienia do konkretnych rekordów, 
 
 ## 22. Jak samemu sprawdzić wynik?
 
-Build potwierdza kompilację, testy wybrane zachowania, a demo rzeczywisty przepływ HTTP. Czytam też kod, konfigurację i diff, bo sam zielony wynik nie potwierdza wszystkiego. Sprawdznie ograniczeń i własna próba wyjaśnienia klas uzupełniają automatyczne kontrole.
+Build potwierdza kompilację, testy wybrane zachowania, a demo rzeczywisty przepływ HTTP. Czytam też kod, konfigurację i diff, bo sam zielony wynik nie potwierdza wszystkiego. Sprawdzenie ograniczeń i własna próba wyjaśnienia klas uzupełniają automatyczne kontrole.

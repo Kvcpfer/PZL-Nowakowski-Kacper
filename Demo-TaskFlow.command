@@ -18,7 +18,7 @@ python3 scripts/przygotuj_tokeny.py
 export ConnectionStrings__TaskFlow="Data Source=$PWD/.local/demo/taskflow.db;Foreign Keys=True"
 
 echo "Demo używa osobnej bazy .local/demo/taskflow.db i kalendarza Stub."
-echo "Otwórz http://127.0.0.1:5182/swagger w przeglądarce Codex."
+echo "Swagger: http://127.0.0.1:5182/swagger"
 echo "W drugim terminalu uruchom: python3 scripts/demo_final.py"
 echo "Control+C zatrzymuje demo."
 

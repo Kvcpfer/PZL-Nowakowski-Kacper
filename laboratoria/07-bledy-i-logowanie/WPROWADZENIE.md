@@ -34,4 +34,4 @@ W drugim terminalu, w tym samym katalogu:
 python3 laboratoria/07-bledy-i-logowanie/sprawdz_bledy.py
 ```
 
-Sprawdznie kończy się komunikatem o 34 poprawnych odpowiedziach HTTP. Przykład błędu 500 jest zapisywany lokalnie w `.local/problem-500.json`.
+Sprawdzenie kończy się komunikatem o 34 poprawnych odpowiedziach HTTP. Przykład błędu 500 jest zapisywany lokalnie w `.local/problem-500.json`.

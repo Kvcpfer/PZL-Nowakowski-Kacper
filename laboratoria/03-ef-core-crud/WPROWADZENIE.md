@@ -5,11 +5,11 @@ Programowanie zaawansowane, laboratorium
 
 ## Przygotowanie
 
-Pracę rozpoczęto na branchu `feature/ef-core`. Dodano pakiety `Microsoft.EntityFrameworkCore.Sqlite` i `Microsoft.EntityFrameworkCore.Design` w wersji 10.0.15 oraz lokalne narzędzie `dotnet-ef` w tej samej wersji. Ta konfiugracja korzysta z lokalnego pliku SQLite.
+Pracę rozpocząłem na branchu `feature/ef-core`. Dodałem pakiety `Microsoft.EntityFrameworkCore.Sqlite` i `Microsoft.EntityFrameworkCore.Design` w wersji 10.0.15 oraz lokalne narzędzie `dotnet-ef` w tej samej wersji. Ta konfiguracja korzysta z lokalnego pliku SQLite.
 
 ## Kontekst i połączenie
 
-Utworzono `AppDbContext` z trzema zbiorami.
+Utworzyłem `AppDbContext` z trzema zbiorami.
 
 ```csharp
 public DbSet<Project> Projects => Set<Project>();
@@ -25,7 +25,7 @@ Data Source=taskflow.db;Foreign Keys=True
 
 ## Migracja i baza
 
-Utworzono migrację `InitialCreate` i zastosowano ją do bazy.
+Utworzyłem migrację `InitialCreate` i zastosowałem ją do bazy.
 
 ```bash
 dotnet tool restore
@@ -47,7 +47,7 @@ Demonstracja dodaje projekt i zadanie, pobiera dane, zmienia status zadania na `
 
 ## Wynik sprawdzenia
 
-Sprawdzenie wykonano 26 listopada 2026 na macOS ARM64 z .NET SDK 10.0.404.
+Sprawdzenie wykonałem 26 listopada 2026 na macOS ARM64 z .NET SDK 10.0.404.
 
 - Kompilacja Release przeszła bez błędów i ostrzeżeń.
 - Migracja utworzyła bazę i dane przykładowe.
