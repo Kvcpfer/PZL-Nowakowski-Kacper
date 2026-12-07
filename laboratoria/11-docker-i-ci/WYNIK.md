@@ -4,7 +4,7 @@ Data: 3 grudnia 2026
 Repozytorium: https://github.com/Kvcpfer/PZL-Nowakowski-Kacper
 Pull request: https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/12
 
-## Rzeczywiste przebiegi GitHub Actions
+## Przebiegi GitHub Actions
 
 | Przebieg | Wynik | Testy | Budowa i próba obrazu |
 | --- | --- | --- | --- |
@@ -15,7 +15,7 @@ Failed head: 31b0f96663f91b5973a4394a4f35876dc502d42f. Job: 144190466290.
 
 Poprawiony head: 0aa0ff908983840170f45f6d2fc706187e5a069d. Job: 144191976611.
 
-Nieudany test: Calculate_DueDateBoundary_ReturnsExpectedPriority, hours=24, expected=Low. Rzeczywista poprawna wartość była High. dotnet test zakończył się kodem 1. Krok Testy miał failure, a Zbuduj obraz miał skipped. Raport testów zapisałem mimo błędu.
+Nieudany test: Calculate_DueDateBoundary_ReturnsExpectedPriority, hours=24, expected=Low. Poprawna wartość to High. dotnet test zakończył się kodem 1. Krok Testy miał failure, a Zbuduj obraz miał skipped. Raport testów zapisałem mimo błędu.
 
 Naprawa: przywrócono High w zestawie danych testu. W poprawnym przebiegu build i analizatory miały 0 Warning(s), 0 Error(s), testy 71/71, formatowanie success, Docker build success i sprawdzenie kontenera 4/4. Kontener został posprzątany przez workflow.
 
@@ -36,8 +36,8 @@ W obu przebiegach utworzyłem artefakt wyniki-testow z ci.trx. Ustawiona retencj
 | Format | Kod 0, format.log |
 | Dane lokalne | SHA-256 jak w bazy-przed.json |
 
-Lokalny obraz ma identyfikator sha256:04e4ffccaac9f854733f269f2f8494e94bb16b40dd4a1d555176edf655160297. Obraz Linux x64 budowany przez GitHub ma inny identyfikator, bo dotyczy innej platformy i osobnego budowania. Nie porównuję ich jako tych samych bajtów.
+Lokalny obraz ma identyfikator sha256:04e4ffccaac9f854733f269f2f8494e94bb16b40dd4a1d555176edf655160297. Obraz Linux x64 budowany przez GitHub ma inny identyfikator, bo dotyczy innej platformy i osobnego budowania.
 
-Wyciągi z rzeczywistych logów CI zapisałem lokalnie jako ci-failed-wyciag.log i ci-success-wyciag.log. Nie zawierają tokenów. Lokalny taskflow.db pozostał niezmieniony. Kontener testowy zatrzymano, wolumen taskflow-temat11_taskflow-data zachowałem. Starszy kontener na 5072 pozostaje osobną aplikacją.
+Wyciągi z logów CI zapisałem lokalnie jako ci-failed-wyciag.log i ci-success-wyciag.log. Nie zawierają tokenów. Lokalny taskflow.db pozostał niezmieniony. Kontener testowy zatrzymano, wolumen taskflow-temat11_taskflow-data zachowałem.
 
-Sprawdzenie może odtworzyć użytkownik według SPRAWDZENIE.md. CI nie wymaga produkcyjnych sekretów, zwykłej bazy ani serwera kalendarza.
+Polecenia sprawdzenia są w SPRAWDZENIE.md. CI nie wymaga produkcyjnych sekretów, zwykłej bazy ani serwera kalendarza.

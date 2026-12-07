@@ -76,13 +76,13 @@ Workflow ma contents: read. Nie używa klucza JWT, produkcyjnej bazy ani tokenu 
 
 W jednym zestawie danych PriorityStrategyTests zmieniłem oczekiwany priorytet dla 24 godzin z High na Low. Poprawna aplikacja nadal zwracała High. Log pokazał Expected: Low, Actual: High, 70 testów poprawnych, 1 błędny, 0 pominiętych i kod zakończenia 1.
 
-Restore i build przeszły. Krok Testy zakończył się failure. Formatowanie, Docker build, start oraz sprawdzenie kontenera zostały pominięte. Raport TRX mimo błędu zapisałem jako artefakt. To potwierdza działanie quality gate, a nie tylko czerwony status wywołany dowolnym błędem konfiguracji.
+Restore i build przeszły. Krok Testy zakończył się failure. Formatowanie, Docker build, start oraz sprawdzenie kontenera zostały pominięte. Raport TRX mimo błędu zapisałem jako artefakt. Błędny test zatrzymał dalsze kroki CI.
 
 Naprawa polegała na przywróceniu oczekiwania High w osobnym commicie. Nie zmieniano algorytmu priorytetu ani nie wyłączano testu.
 
 [Poprawny run nr 2 po naprawie](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/actions/runs/47088812519), commit 0aa0ff908983840170f45f6d2fc706187e5a069d.
 
-Wynik: success. Wszystkie 71 testów przeszło, build i analizatory zgłosiły 0 błędów i ostrzeżeń, formatowanie było poprawne, obraz został zbudowany, kontener wystartował i przeszedł sprawdzenie 4/4. Raport testów został zapisany. Są to dwa rzeczywiste przebiegi GitHub Actions.
+Wynik: success. Wszystkie 71 testów przeszło, build i analizatory zgłosiły 0 błędów i ostrzeżeń, formatowanie było poprawne, obraz został zbudowany, kontener wystartował i przeszedł sprawdzenie 4/4. Raport testów został zapisany.
 
 ## Wyniki lokalne
 
@@ -100,8 +100,8 @@ Wynik: success. Wszystkie 71 testów przeszło, build i analizatory zgłosiły 0
 | Formatowanie | Poprawne |
 | Lokalna baza | SHA-256 bez zmian |
 
-Pierwsza próba uruchomienia wykazała, że skrypt kontrolny musi ponawiać także krótkie zerwanie połączenia podczas startu. Dodałem obsługę ConnectionError w oczekiwaniu na health. Kolejne uruchomienia przeszły. Nie ukrywa to błędu odpowiedzi, bo po starcie treść i statusy są nadal sprawdzane.
+Pierwsza próba uruchomienia wykazała, że skrypt kontrolny musi ponawiać także krótkie zerwanie połączenia podczas startu. Dodałem obsługę ConnectionError w oczekiwaniu na health. Kolejne uruchomienia przeszły. Po starcie skrypt sprawdza treść i statusy odpowiedzi.
 
 Zachowałem logiczną historię Git: Docker, pipeline z jawną próbą błędu, naprawa oczekiwania oraz dokumentacja. Przegląd własnego PR w projekcie indywidualnym obejmuje konfigurację, zakres kontekstu, uprawnienia, brak zmian aplikacji, wyniki CI i brak sekretów. Nie przypisuję review drugiemu autorowi.
 
-Do oddania są repozytorium, PR oraz wyniki powyżej. Osobny WYNIK.md zawiera zestawienie dowodów, a SPRAWDZENIE.md prowadzi przez polecenia.
+WYNIK.md zawiera wyniki kontroli, a SPRAWDZENIE.md polecenia uruchomienia.

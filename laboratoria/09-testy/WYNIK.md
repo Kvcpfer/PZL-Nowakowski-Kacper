@@ -5,7 +5,7 @@ Data: 1 grudnia 2026
 Repozytorium: https://github.com/Kvcpfer/PZL-Nowakowski-Kacper
 Pull request: https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/10
 
-Raport przygotowałem z wyników TRX dwóch rzeczywistych uruchomień.
+Raport obejmuje dwa uruchomienia testów.
 
 | Grupa | Uruchomione | Poprawne | Błędne | Pominięte |
 | --- | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Raport przygotowałem z wyników TRX dwóch rzeczywistych uruchomień.
 
 Kompilacja Release z --warnaserror: 0 błędów i 0 ostrzeżeń. SHA-256 plików bazy aplikacji przed i po testach było identyczne. Testy używały SQLite w pamięci i fake kalendarza.
 
-Polecenie odtwarzające wynik:
+Polecenie uruchomienia testów:
 
 ```bash
 dotnet test TaskFlow.sln -c Release --logger "trx;LogFileName=temat-9.trx" --results-directory .local/test-results

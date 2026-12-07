@@ -1,6 +1,4 @@
-# TaskFlow. Przygotowanie do omówienia
-
-Poniżej najważniejsze pojęcia i decyzje zastosowane w TaskFlow.
+# TaskFlow. Pytania techniczne
 
 ## 1. Co robi aplikacja?
 
@@ -60,7 +58,7 @@ Nie. Obecna wersja ma wspólne zadania i uprawnienia do rodzajów operacji. Brak
 
 ## 15. Co daje Problem Details i traceId?
 
-Błędy mają jeden czytelny format. Status i errorCode mówią o rodzaju błędu, a detail opisuje bezpieczny powód. traceId z odpowiedzi i X-Trace-Id wskazują log tego samego żądania. Dla 500 nie ujawniamy SQL ani prywatnej wiadomości wyjątku.
+Błędy mają jeden czytelny format. Status i errorCode mówią o rodzaju błędu, a detail opisuje bezpieczny powód. traceId z odpowiedzi i X-Trace-Id wskazują log tego samego żądania. Odpowiedź 500 pomija SQL i wewnętrzny komunikat wyjątku.
 
 ## 16. Jak działa integracja kalendarza?
 
@@ -88,6 +86,6 @@ Obraz to przygotowane pliki aplikacji i runtime. Kontener to uruchomiona instanc
 
 Skonfigurować produkcyjną tożsamość, uprawnienia do konkretnych rekordów, HTTPS i sposób przechowywania sekretów. Potem ocenić kopie bazy, stronicowanie i współbieżną edycję. Aktualny CI sprawdza obraz, ale go nie publikuje i niczego nie wdraża.
 
-## 22. Jak samemu sprawdzić wynik?
+## 22. Jak sprawdzono wynik?
 
-Build potwierdza kompilację, testy wybrane zachowania, a demo rzeczywisty przepływ HTTP. Czytam też kod, konfigurację i diff, bo sam zielony wynik nie potwierdza wszystkiego. Sprawdzenie ograniczeń i własna próba wyjaśnienia klas uzupełniają automatyczne kontrole.
+Wykonałem build, testy i demo HTTP oraz przejrzałem kod, konfigurację i różnice zmian. Wyniki są w WYNIK.md, a polecenia w DEMO.md.

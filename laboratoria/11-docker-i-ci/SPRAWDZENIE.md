@@ -1,10 +1,10 @@
 # Temat 11 - uruchomienie i sprawdzenie
 
-Potrzebujesz Docker Desktop. Weryfikacja kodu poza Dockerem wymaga .NET SDK 10.0.404 lub nowszego patcha tej samej wersji feature band. Nie potrzebujesz maszyny z Windows. Na Macu obraz buduje się dla ARM64, a runner GitHub używa Linuxa x64.
+Wymagania: Docker z Compose, Python 3 i .NET SDK 10.0.404 lub zgodny nowszy patch do kontroli kodu. Lokalny obraz powstaje dla ARM64, a runner GitHub używa Linuxa x64.
 
 ## 1. Przygotowanie
 
-Uruchom Docker Desktop i zaczekaj, aż silnik będzie gotowy. Otwórz terminal w katalogu repozytorium PZL-Nowakowski-Kacper, gdzie są Dockerfile, compose.yaml i TaskFlow.sln.
+Polecenia dotyczą katalogu z Dockerfile, compose.yaml i TaskFlow.sln. Budowa wymaga działającego silnika Docker.
 
 ```bash
 docker version
@@ -41,7 +41,7 @@ python3 scripts/sprawdz_kontener.py
 
 Up -d uruchamia aplikację w tle, ps pokazuje jej stan. --no-build korzysta z obrazu z poprzedniego kroku. Skrypt czeka na start i sprawdza cztery odpowiedzi.
 
-Otwórz http://127.0.0.1:5184/api/health. Oczekiwane JSON to application=TaskFlow i status=ok. Kontener słucha na 8080, a komputer udostępnia go na 5184 tylko lokalnie. Dotychczasowy port 5072 nie jest zmieniany.
+GET http://127.0.0.1:5184/api/health zwraca application=TaskFlow i status=ok. Port 5184 hosta jest przekierowany do 8080 kontenera i dostępny tylko lokalnie.
 
 /api/tasks bez tokenu daje 401. /swagger/index.html i /openapi/v1.json dają 404, ponieważ kontener pracuje w Production. To prawidłowy wynik tej konfiguracji.
 
@@ -59,7 +59,7 @@ Dwa znaki podkreślenia rozdzielają sekcje konfiguracji .NET. Zmiana tych warto
 
 Wolumen taskflow-temat11_taskflow-data przechowuje /data. Pierwszy start stosuje migrację i tworzy dane przykładowe. Lokalny taskflow.db z katalogu API nie jest kopiowany do obrazu.
 
-Ten wariant nie kopiuje lokalnych user-secrets ani tokenów. Do operacji chronionych trzeba dostarczyć właściwą konfigurację JWT dla kontenera. Zwykła próba health oraz 401 nie wymaga kluczy. Nie zmieniaj autoryzacji po to, aby ominąć 401.
+Operacje chronione wymagają oddzielnej konfiguracji JWT kontenera. Próby health i 401 działają bez kluczy. Lokalny user-secrets i tokeny nie są kopiowane do obrazu.
 
 ## 6. Logi i zatrzymanie
 
@@ -68,18 +68,14 @@ docker compose -p taskflow-temat11 logs --tail 50 api
 docker compose -p taskflow-temat11 down
 ```
 
-Down usuwa kontener i sieć, zachowując wolumen danych. Nie dodawaj -v, jeśli chcesz zachować bazę. Ponowne up wykorzysta ten sam wolumen. Przy zajętym 5184 sprawdź proces albo zmień port hosta w compose.yaml i adres przekazany do skryptu.
+Down usuwa kontener i sieć, zachowując wolumen danych. Opcja -v usuwa również wolumen. Ponowne up wykorzystuje zapisane dane. Zmiana portu hosta wymaga zgodnego adresu w skrypcie sprawdzającym.
 
 ## 7. Sprawdzenie CI
 
-1. Otwórz zakładkę Actions repozytorium lub link do konkretnego run w WYNIK.md.
-2. Wybierz TaskFlow CI i job Build, test i Docker.
-3. Rozwiń Restore, Build i analizatory, Testy, Kontrola formatowania oraz Zbuduj obraz.
-4. Zobacz Sprawdz kontener i wynik 4/4.
-5. W sekcji Artifacts można pobrać wyniki-testow z raportem ci.trx przez 7 dni od wykonania.
-6. Otwórz kontrolowany failed run. Testy są czerwone, a późniejsza budowa obrazu jest pominięta.
-7. Otwórz poprawny run po naprawie. Wszystkie wymagane kroki powinny być zielone.
+Workflow TaskFlow CI ma job Build, test i Docker. Obejmuje restore, build z analizatorami, testy, formatowanie, budowę i sprawdzenie kontenera 4/4. Raport ci.trx jest w artefakcie wyniki-testow, z retencją 7 dni.
 
-W błędnym przebiegu porównaj nazwę testu, hours=24, Expected=Low i Actual=High. Po naprawie oczekiwanie znów wynosi High. Nie zmieniano reguły aplikacji.
+[WYNIK.md](WYNIK.md) zawiera linki do kontrolowanego błędnego przebiegu i poprawnego wyniku po naprawie. Błędny test zatrzymuje późniejszą budowę obrazu.
 
-W razie niepowodzenia najpierw sprawdź pierwszy błędny krok i jego log, następnie raport TRX. Nie zaznaczaj continue-on-error dla wymaganych kontroli. Sprawdzenie należy odtwarzać dla tego samego commitu.
+W błędnym przebiegu test dla hours=24 miał Expected=Low i Actual=High. Naprawa przywróciła oczekiwanie High bez zmiany reguły aplikacji.
+
+Przyczynę niepowodzenia wskazują log pierwszego błędnego kroku i raport TRX. Wymagane kontrole nie mają continue-on-error.

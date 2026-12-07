@@ -1,6 +1,6 @@
 # Praca z Git
 
-Repozytorium będzie rozwijane przez kolejne tematy laboratorium.
+Repozytorium zawiera kolejne etapy projektu TaskFlow.
 
 ## Codzienna praca
 
@@ -26,6 +26,6 @@ git diff --check
 
 - `main` - główna wersja projektu.
 - `feature/opis-projektu` - opis aplikacji i przygotowanego środowiska. Gałąź została scalona lokalnie.
-- `feature/temat-1-git` - odpowiedzi do ćwiczeń i opis pracy z Git. Zmiany są przedstawiane w pull requeście.
+- `feature/temat-1-git` - odpowiedzi do ćwiczeń i opis pracy z Git, scalone przez PR #2.
 
-Przed wysłaniem zmian trzeba sprawdzić, czy Git pomija lokalne hasła, tokeny, bazę i wyniki kompilacji. Służy do tego `.gitignore` oraz kontrola listy zmienionych plików.
+`.gitignore` pomija lokalne hasła, tokeny, bazy i wyniki kompilacji. Listę publikowanych plików sprawdzam przed commitem.

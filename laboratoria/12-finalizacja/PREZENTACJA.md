@@ -14,7 +14,7 @@ Celem projektu jest połączenie kolejnych tematów kursu w działającą aplika
 
 ## 2. Technologie i uruchomienie
 
-C# i ASP.NET Core, EF Core, SQLite, xUnit, Docker oraz GitHub Actions. Projekt uruchamia się natywnie na Macu. Nie potrzebuje Windows ani maszyny wirtualnej.
+C# i ASP.NET Core, EF Core, SQLite, xUnit, Docker oraz GitHub Actions. Projekt działa natywnie na macOS.
 
 Do pokazu służy Demo-TaskFlow.command, a do przeglądania operacji Swagger UI. Szczegóły uruchomienia są w DEMO.md.
 
@@ -70,11 +70,11 @@ Końcowy Release ma 0 błędów i ostrzeżeń przy Recommended oraz dwóch jawni
 
 Dockerfile rozdziela SDK i runtime. Kontener działa jako użytkownik 1654 i zapisuje bazę w osobnym /data. Lokalny Compose publikuje port tylko na 127.0.0.1:5184.
 
-Pipeline wykonuje restore, build, 71 testów, formatowanie, budowę i sprawdzenie kontenera. Błąd zatrzymuje dalsze wymagane kroki. W Temacie 11 przeprowadzono rzeczywistą próbę błędnego testu i naprawę. Wyniki są zachowane w dokumentacji.
+Pipeline wykonuje restore, build, 71 testów, formatowanie, budowę i sprawdzenie kontenera. Błąd zatrzymuje dalsze wymagane kroki. W Temacie 11 sprawdziłem zatrzymanie CI po błędzie testu i poprawny przebieg po naprawie.
 
 ## 12. Weryfikacja i pokaz
 
-WERYFIKACJA.md opisuje decyzje oraz sposób sprawdzenia rozwiązania. WYNIK.md zawiera rzeczywiste wyniki. Demo wykonuje 15 żądań: CRUD, tożsamość, 401, 403, 409, reopen, kalendarz i 404 po usunięciu.
+WERYFIKACJA.md opisuje decyzje oraz sposób sprawdzenia rozwiązania. WYNIK.md zawiera wyniki testów i CI. Demo wykonuje 15 żądań: CRUD, tożsamość, 401, 403, 409, reopen, kalendarz i 404 po usunięciu.
 
 Plan B obejmuje zrzuty, OpenAPI, diagram i zapis wyników. Scenariusz pokazu jest w DEMO.md.
 
@@ -85,7 +85,5 @@ Brakuje frontendu, produkcyjnego logowania, właściciela zadania i stronicowani
 Najpierw można dodać właściciela i kontrolę dostępu do rekordu, potem prosty interfejs. Pełny wykaz z wpływem i obejściami jest w OGRANICZENIA.md.
 
 ## 14. Zakres indywidualny
-
-Przedmiot jest realizowany indywidualnie. WKŁAD.md wskazuje obszary projektu i to, co trzeba umieć wyjaśnić. OBRONA.md pomaga przygotować odpowiedzi własnymi słowami.
 
 Projekt realizuję indywidualnie. Zakres poszczególnych części opisałem w WKŁAD.md.

@@ -7,9 +7,9 @@ Branch: `feature/docker-ci`
 
 ## Ręczne czynności przed tym tematem
 
-Po pobraniu TaskFlow trzeba było sprawdzić SDK, wykonać restore, build z analizatorami i testy. Do ręcznego używania chronionego API dochodziły tokeny, uruchomienie aplikacji oraz sprawdzenie odpowiedzi. Każdy autor musiał pamiętać o tych kontrolach samodzielnie.
+Po pobraniu TaskFlow trzeba było sprawdzić SDK, wykonać restore, build z analizatorami i testy. Do ręcznego używania chronionego API dochodziły tokeny, uruchomienie aplikacji oraz sprawdzenie odpowiedzi. Te kroki wykonywałem ręcznie.
 
-CI automatyzuje powtarzalne sprawdzanie kodu. Docker opisuje środowisko budowania i uruchomienia. Nie zastępują one wyjaśnienia reguł i przeglądu zmian.
+CI automatyzuje powtarzalne sprawdzanie kodu. Docker opisuje środowisko budowania i uruchomienia.
 
 ## Wykonane etapy
 
@@ -33,7 +33,7 @@ CI automatyzuje powtarzalne sprawdzanie kodu. Docker opisuje środowisko budowan
 
 ## Wybrane rozwiązanie
 
-Pozostawiłem SQLite. Kontener zapisuje plik w /data, podłączonym do wolumenu. Nie trzeba instalować SQL Server ani systemu Windows. Kontener działa jako użytkownik 1654 i publikuje port tylko na 127.0.0.1:5184.
+Pozostawiłem SQLite. Kontener zapisuje plik w /data, podłączonym do wolumenu. Kontener działa jako użytkownik 1654 i publikuje port tylko na 127.0.0.1:5184.
 
 W obrazie nie ma lokalnej bazy, SDK w etapie runtime ani user-secrets. Kalendarz jest jawnie skonfigurowany jako Stub. Testy w CI mają bazy w pamięci i kontrolowane zależności.
 

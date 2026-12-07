@@ -10,9 +10,9 @@ Gałąź przygotowania: `feature/finalizacja-projektu`. Wersja po scaleniu jest 
 
 ## Cel i zakres
 
-TaskFlow jest API do obsługi zadań w projektach. Wspólny projekt rozwijany w Tematach 1-11 łączy model, bazę, usługi, API, zabezpieczenia, diagnostykę, integrację, testy, jakość, kontener i CI. Zadania tematyczne stanowią kolejne etapy tej samej aplikacji. Osobne odpowiedzi do ćwiczeń nie są dodatkowymi aplikacjami.
+TaskFlow jest API do obsługi zadań w projektach. W Tematach 1-11 dodałem model, bazę, usługi, API, zabezpieczenia, diagnostykę, integrację, testy, kontener i CI.
 
-Temat 12 porządkuje końcowe materiały i sprawdza cały wynik. Dodaje niewielki skrypt pokazu i osobny start demo. Nie przebudowuje warstw aplikacji ani bazy.
+W Temacie 12 przygotowałem dokumentację, prezentację i osobny start demo oraz sprawdziłem końcową wersję.
 
 ## Powiązanie tematów z projektem
 
@@ -49,16 +49,16 @@ Demo ma osobną bazę i usuwa tylko własne zadanie. Zwykła baza aplikacji zost
 | Plik | Do czego służy |
 | --- | --- |
 | [DEMO.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/DEMO.md) | Uruchomienie, 15 operacji i pokaz w 7 minut |
-| [PREZENTACJA.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/PREZENTACJA.md) | Prezentacja w prostym Markdown |
+| [PREZENTACJA.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/PREZENTACJA.md) | Prezentacja projektu |
 | [ARCHITEKTURA.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/ARCHITEKTURA.md) | Przepływ żądania i relacje encji |
-| [OBRONA.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/OBRONA.md) | Proste odpowiedzi i pojęcia do samodzielnej nauki |
+| [OBRONA.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/OBRONA.md) | Pytania i odpowiedzi techniczne |
 | [OGRANICZENIA.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/OGRANICZENIA.md) | Znane braki, ich wpływ i dalsze kroki |
 | [WKŁAD.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/WK%C5%81AD.md) | Zakres projektu indywidualnego |
 | [WERYFIKACJA.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/WERYFIKACJA.md) | Decyzje i sposób sprawdzenia rozwiązań |
-| [WYNIK.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/WYNIK.md) | Zapis rzeczywistych kontroli i wynik CI |
-| [plan-b/README.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/plan-b/README.md) | Osobne screeny, schemat OpenAPI i plan awaryjny |
+| [WYNIK.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/WYNIK.md) | Wyniki testów, demo i CI |
+| [plan-b/README.md](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/blob/main/laboratoria/12-finalizacja/plan-b/README.md) | Zrzuty Swaggera, odpowiedzi 401 i OpenAPI |
 
-Główne README repozytorium opisuje wymagania, konfigurację, bazę, API, testy, Docker, CI, bezpieczeństwo i autora. Nie ma potrzeby instalowania Windows.
+Główne README repozytorium opisuje wymagania, konfigurację, bazę, API, testy, Docker, CI, bezpieczeństwo i autora.
 
 ## Pokaz
 

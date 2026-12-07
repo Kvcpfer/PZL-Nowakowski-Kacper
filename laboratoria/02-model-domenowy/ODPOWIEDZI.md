@@ -68,7 +68,7 @@ Encja `TaskItem` zawiera również referencję do projektu i kolekcję komentarz
 
 ## 5. Analiza złego modelu
 
-Polecenie mówi o klasie z 25 właściwościami, ale nie udostępnia konkretnej definicji. Do analizy przyjmuję własny przykład zawierający dokładnie 25 właściwości.
+Przygotowałem własny przykład klasy z 25 właściwościami.
 
 ```csharp
 public class ZlyModel

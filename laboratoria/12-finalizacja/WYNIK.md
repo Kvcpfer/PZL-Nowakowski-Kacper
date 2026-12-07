@@ -19,7 +19,7 @@ Analizatory Recommended działają. Nadal obowiązują dwa ograniczone wyjątki:
 
 Lokalny raport TRX jest w ignorowanym `.local/temat-12/final.trx`, build w `build.log`, a budowa obrazu w `docker-build.log`. Plik bazy, logi i tokeny nie są publikowane.
 
-## Rzeczywiste demo HTTP
+## Demo HTTP
 
 Uruchomiłem Demo-TaskFlow.command z osobną bazą i jawnym Stub. Następnie scripts/demo_final.py wykonał 15 odpowiedzi zgodnych z oczekiwaniem:
 
@@ -35,11 +35,11 @@ Uruchomiłem Demo-TaskFlow.command z osobną bazą i jawnym Stub. Następnie scr
 
 Dla błędów skrypt sprawdził application/problem+json i zgodność traceId z X-Trace-Id. Dla 409 sprawdził TASK_ALREADY_COMPLETED. Dla kalendarza sprawdził isHoliday=true i source=Stub. Porównanie list przed i po potwierdziło zachowanie pozostałych danych, z pominięciem wyliczanego priorytetu. Własne zadanie usunięto.
 
-Wynik bez tokenów zapisałem w `.local/temat-12/demo-wynik.json`. Przegląd logu demo nie wykazał wartości użytych tokenów. Nie jest to deklaracja pełnego audytu bezpieczeństwa.
+Wynik bez tokenów zapisałem w `.local/temat-12/demo-wynik.json`. Przegląd logu demo nie wykazał wartości użytych tokenów.
 
 ## Kontener
 
-Projekt Compose taskflow-temat12 używał osobnego wolumenu i portu 5184. Health zwrócił 200, chronione zadania 401, a Swagger oraz OpenAPI 404 w Production. Kontener i jego sieć zatrzymano przez down bez usuwania wolumenu. Starsza aplikacja na porcie 5072 nie była zmieniana.
+Projekt Compose taskflow-temat12 używał osobnego wolumenu i portu 5184. Health zwrócił 200, chronione zadania 401, a Swagger oraz OpenAPI 404 w Production. Kontener i jego sieć zatrzymano przez down bez usuwania wolumenu.
 
 ## GitHub Actions
 

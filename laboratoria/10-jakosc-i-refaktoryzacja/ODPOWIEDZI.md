@@ -32,7 +32,7 @@ TaskService powinien koordynować przypadek użycia:
 
 Małe kroki dotyczące tylko tego przypadku mogą pozostać metodami prywatnymi. Walidator, klient kalendarza, algorytm priorytetu i powiadomienia mają osobne powody do zmiany, więc pasują do osobnych klas. Nie tworzę osobnej usługi tylko po to, aby opakować pojedyncze SaveChangesAsync.
 
-W rzeczywistym TaskFlow tworzenie nie wysyła e-maila i nie generuje raportu. Kalendarz jest opcjonalnym odczytem terminu. Nie dodawałem tych funkcji do aplikacji w ramach tego ćwiczenia.
+W TaskFlow tworzenie nie wysyła e-maila i nie generuje raportu. Kalendarz jest opcjonalnym odczytem terminu. Nie dodawałem tych funkcji do aplikacji w ramach tego ćwiczenia.
 
 ## 3. Extract Method dla przeterminowania
 

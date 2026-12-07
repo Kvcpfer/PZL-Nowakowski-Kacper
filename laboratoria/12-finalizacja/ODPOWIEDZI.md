@@ -6,7 +6,7 @@ PR: https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/13
 
 ## 1. Pomoc narzędzia i kontrola człowieka
 
-| Fragment | Możliwa pomoc | Co trzeba samemu sprawdzić |
+| Fragment | Możliwa pomoc | Weryfikacja |
 | --- | --- | --- |
 | DTO | Propozycja pól i walidacji | Kontrakt API, wymagane pola, brak pól wewnętrznych |
 | Test | Szkic Arrange, Act, Assert | Czy asercja wykrywa zły wynik i dane są osobne |
@@ -46,7 +46,7 @@ Przykładowe oceny propozycji:
 | Docker | Kopiowanie całego katalogu do runtime | Odrzucono bazy i lokalną konfigurację, runtime zawiera publish | modified |
 | Dokumentacja | Opis formularza logowania | W projekcie takiego formularza nie ma | rejected |
 
-Rzeczywiste techniczne decyzje i ich wyniki są w WERYFIKACJA.md.
+Decyzje techniczne i wyniki są w WERYFIKACJA.md.
 
 ## 8. Konflikt Git: walidacja i logowanie
 
@@ -54,13 +54,13 @@ Czytam obie wersje i cel zmian. Zachowuję potrzebną walidację oraz bezpieczne
 
 ## 9. Opis końcowego PR
 
-PR #13 dodaje osobne demo oraz końcową dokumentację. Zakres obejmuje prezentację Markdown, instrukcję uruchomienia, znane ograniczenia, wkład i dowody sprawdzenia. Weryfikacja obejmuje Release bez ostrzeżeń, 71 testów, 15 odpowiedzi HTTP i 4 odpowiedzi kontenera. Konfiguracja demo używa Development, osobnej bazy i jawnego Stub. Ograniczenia: brak interfejsu użytkownika, lokalne tokeny i wspólne zadania. Przed scaleniem wymagany jest poprawny CI bieżącego commitu oraz przegląd zmian.
+PR #13 dodaje osobne demo oraz końcową dokumentację. Zakres obejmuje prezentację Markdown, instrukcję uruchomienia, znane ograniczenia, wkład i wyniki sprawdzenia. Weryfikacja obejmuje Release bez ostrzeżeń, 71 testów, 15 odpowiedzi HTTP i 4 odpowiedzi kontenera. Konfiguracja demo używa Development, osobnej bazy i jawnego Stub. Ograniczenia: brak interfejsu użytkownika, lokalne tokeny i wspólne zadania. Przed scaleniem wymagany jest poprawny CI bieżącego commitu oraz przegląd zmian.
 
 ## 10. Czerwony CI pomimo lokalnego build
 
 Projekt nie jest gotowy do oddania, jeśli test integracyjny nie przechodzi, README jest nieaktualny i CI jest czerwony. Build potwierdza kompilację, a Docker build budowę obrazu. Nie zastępują poprawnego zachowania API. Sprawdzam raport błędnego testu, poprawiam przyczynę, aktualizuję README i czekam na poprawny przebieg CI po zmianie.
 
-## 11. Trzy rzeczywiste ograniczenia
+## 11. Trzy ograniczenia projektu
 
 | Ograniczenie | Wpływ | Obecne obejście | Dalszy rozwój |
 | --- | --- | --- | --- |
@@ -84,4 +84,4 @@ DTO oddziela kontrakt od encji bazy. DI przekazuje zależności przez konstrukto
 
 ## 15. Audyt końcowy
 
-Sprawdzenie: build Release 0 błędów i ostrzeżeń, 71/71 testów, formatowanie i model migracji zgodne. Osobne demo daje 15 spodziewanych odpowiedzi, kontener 4/4. README, dokumentacja API, ograniczenia i prezentacja są przygotowane. Końcowy main przeszedł CI w run nr 8. Odnośnik jest w materiałach końcowych. Kontrola zmian obejmuje brak aktywnych tokenów i kluczy w publikowanych plikach. Osobno pozostają własna próba omówienia, wysłanie materiałów i ustalenie terminu obrony.
+Sprawdzenie: build Release 0 błędów i ostrzeżeń, 71/71 testów, formatowanie i model migracji zgodne. Osobne demo daje 15 spodziewanych odpowiedzi, kontener 4/4. README, dokumentacja API, ograniczenia i prezentacja są przygotowane. Końcowy main przeszedł CI w run nr 8. Odnośnik jest w materiałach końcowych. Kontrola zmian obejmuje brak aktywnych tokenów i kluczy w publikowanych plikach.

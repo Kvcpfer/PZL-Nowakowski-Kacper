@@ -12,7 +12,7 @@ Sprawdzenie wykonałem 25 listopada 2026 na macOS z procesorem Apple ARM64.
 
 ## Sprawdzenie narzędzi
 
-W terminalu wykonujemy polecenia poniżej.
+Wersje narzędzi sprawdziłem poleceniami:
 
 ```bash
 git --version
@@ -20,9 +20,9 @@ dotnet --version
 docker compose version
 ```
 
-Na tym Macu .NET jest zainstalowany w `~/.dotnet`. Jego ścieżka jest dodana do konfiguracji Zsh. W nowym terminalu polecenie `dotnet` działa bez dodatkowych ustawień.
+.NET jest zainstalowany w `~/.dotnet`. Ścieżka została dodana do konfiguracji Zsh.
 
-Jeżeli w innym oknie terminala .NET nie jest rozpoznawany, można dodać ścieżkę na czas tej sesji.
+Ustawienie ścieżki w bieżącej sesji:
 
 ```bash
 export PATH="$HOME/.dotnet:$PATH"
@@ -31,4 +31,4 @@ dotnet --version
 
 ## Stan projektu
 
-Ten etap zawiera przygotowanie repozytorium i środowiska. Szkielet ASP.NET Core zostanie dodany w Temacie 2. Instrukcja uruchomienia aplikacji będzie uzupełniona razem z kodem.
+W Temacie 1 przygotowałem repozytorium i środowisko. Szkielet ASP.NET Core dodałem w Temacie 2. Uruchomienie końcowej wersji opisuje [README](README.md).

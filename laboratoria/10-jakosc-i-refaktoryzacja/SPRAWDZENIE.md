@@ -1,6 +1,6 @@
 # Temat 10 - sprawdzenie krok po kroku
 
-Potrzebujesz .NET SDK 10. Otwórz terminal w katalogu repozytorium PZL-Nowakowski-Kacper, gdzie znajduje się TaskFlow.sln. Te kroki nie wymagają Windows, Dockera, logowania ani uruchamiania serwera.
+Wymagany jest .NET SDK 10. Polecenia dotyczą katalogu z TaskFlow.sln i działają bez uruchomionego API.
 
 ## 1. Pobranie zależności
 
@@ -19,7 +19,7 @@ dotnet build TaskFlow.sln -c Release --no-incremental --warnaserror
 
 Kompilacja sprawdza, czy kod da się zbudować. Analizatory badają go bez uruchamiania API. --warnaserror powoduje niepowodzenie polecenia przy ostrzeżeniu. Oczekiwany wynik: sukces, 0 błędów, 0 ostrzeżeń.
 
-Tryb Recommended jest zapisany w Directory.Build.props. Dwa lokalne wyjątki opisano w .editorconfig i raporcie zadania. Nie dopisuj operatora ! ani wyłączenia reguły tylko po to, żeby usunąć komunikat.
+Tryb Recommended jest zapisany w Directory.Build.props. Dwa lokalne wyjątki opisuje .editorconfig i raport zadania.
 
 ## 3. Testy i zapis wyniku
 
@@ -56,6 +56,4 @@ Oczekiwana informacja: brak zmian modelu od ostatniej migracji. Przeniesienie li
 
 ## 6. Porównanie zmian
 
-Otwórz [PR nr 11](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/11) i zakładkę Files changed. Sprawdź TaskRequestValidator, TaskLimits, EnsureSuccessfulStatus i MapHolidays. W PODSUMOWANIE.md jest tabela przed i po, a WYNIK.md zawiera wynik wykonanych kontroli.
-
-Najważniejsze jest wyjaśnienie celu każdej zmiany. Sprawdzenie nie kończy się na samym komunikacie o poprawnej kompilacji.
+[PR #11](https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/11/files) zawiera zmiany TaskRequestValidator, TaskLimits, EnsureSuccessfulStatus i MapHolidays. PODSUMOWANIE.md opisuje stan przed i po, a WYNIK.md wyniki kontroli.

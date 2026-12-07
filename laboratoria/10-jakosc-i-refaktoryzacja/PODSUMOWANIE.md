@@ -90,8 +90,8 @@ Do ćwiczeń zweryfikowałem osobny przykład CS8602 poza aplikacją. Kod return
 - SHA-256 plików zwykłej bazy: identyczne przed i po kontroli.
 - Weryfikacja logów: zachowane poziomy, pola i bezpieczne komunikaty.
 
-Projekt wykonuję indywidualnie. Code review jest przeglądem własnego PR: porównaniem zmian, reguł, wyników testów, nullable i zakresu wyjątków analizatora. Nie jest to akceptacja drugiego autora. W przeglądzie sprawdzam też brak sekretów i niezamierzonych zmian kontraktu.
+W przeglądzie własnego PR sprawdziłem reguły, testy, nullable, wyjątki analizatora oraz zgodność kontraktu. Sprawdziłem też publikowane pliki pod kątem sekretów.
 
-Pozostaje ograniczenie testów: obejmują wybrane scenariusze i nie dowodzą poprawności każdej możliwej odpowiedzi dostawcy. Nie dodawałem retry, cache ani zmiany integracji.
+Testy obejmują opisane scenariusze. Retry i cache pozostały poza zakresem zmian.
 
 Surowe wyniki są w ignorowanym .local/temat-10, a ich zestawienie w WYNIK.md. Kontrole nie korzystają ze zwykłej bazy aplikacji.

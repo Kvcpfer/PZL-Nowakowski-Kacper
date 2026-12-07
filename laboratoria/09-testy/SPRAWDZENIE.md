@@ -1,24 +1,18 @@
-# Jak uruchomić testy
+# Temat 9. Uruchomienie testów
 
-Otwórz terminal w katalogu repozytorium `03-repozytorium-github`.
+Wymagany jest .NET SDK 10. Polecenia dotyczą katalogu z TaskFlow.sln.
 
-## 1. Uruchom cały zestaw
+## Cały zestaw
 
 ```bash
 dotnet test TaskFlow.sln -c Release
 ```
 
-Polecenie pobierze brakujące pakiety NuGet, skompiluje projekty i wykona testy. Do tego potrzebujesz .NET SDK 10. Po pobraniu pakietów testy nie wymagają połączenia z zewnętrznym API.
+Polecenie pobiera brakujące pakiety, kompiluje projekty i wykonuje testy. TestServer uruchamia aplikację w pamięci. Osobne API, Docker, mock kalendarza i tokeny nie są potrzebne.
 
-Nie trzeba uruchamiać TaskFlow, Dockera, mocka kalendarza ani przygotowywać tokenów. TestServer uruchamia aplikację w pamięci bez zajmowania portu 5182.
+W Temacie 9 zestaw miał 48 przypadków: Unit 14, Service 13 i Api 21. Wynik z 1 grudnia 2026 jest w [WYNIK.md](WYNIK.md). Końcowa wersja po Temacie 10 ma 71 przypadków: Unit 35, Service 15 i Api 21.
 
-Oczekiwany wynik:
-
-```text
-Łącznie: 48, poprawne: 48, błędne: 0, pominięte: 0
-```
-
-## 2. Uruchom wybraną grupę
+## Grupy testów
 
 ```bash
 dotnet test TaskFlow.sln -c Release --filter "Category=Unit"
@@ -26,32 +20,26 @@ dotnet test TaskFlow.sln -c Release --filter "Category=Service"
 dotnet test TaskFlow.sln -c Release --filter "Category=Api"
 ```
 
-Unit ma 14 przypadków, Service 13, a Api 21. Unit sprawdza logikę z prostymi zależnościami testowymi. Service sprawdza usługę i relacyjny SQLite. Api przechodzi przez routing, bindowanie, middleware, DI, usługę, bazę oraz autoryzację.
+Unit sprawdza logikę, Service usługi z SQLite, a Api przepływ HTTP wraz z autoryzacją i zapisem.
 
-## 3. Zapisz wynik do pliku
+## Raport TRX
 
 ```bash
 dotnet test TaskFlow.sln -c Release --logger "trx;LogFileName=temat-9.trx" --results-directory .local/test-results
 ```
 
-TRX jest raportem testowym. Trafia do ignorowanego katalogu .local. Do oddania przygotowałem podsumowanie Markdown i czytelny WYNIK.md.
+Raport trafia do ignorowanego katalogu .local/test-results.
 
-## 4. Zrozum prosty przykład
+## Budowa testu
 
-Otwórz TaskFlow.Tests/Unit/PriorityStrategyTests.cs. W pierwszym teście:
+W TaskFlow.Tests/Unit/PriorityStrategyTests.cs:
 
 1. Arrange tworzy zadanie z terminem względem stałej daty.
 2. Act wylicza priorytet.
-3. Assert porównuje wynik z oczekiwanym.
+3. Assert porównuje wynik z oczekiwaniem.
 
-Theory wykonuje ten sam scenariusz dla kilku granic. Nie korzysta z aktualnego zegara. Dlatego wynik nie zmienia się wraz z datą uruchomienia.
+Theory sprawdza kilka granic bez użycia bieżącego zegara. W TaskFlow.Tests/Services/TaskServiceTests.cs próby zmiany statusu sprawdzają wynik usługi i ponowny odczyt danych z bazy.
 
-Następnie zobacz TaskFlow.Tests/Services/TaskServiceTests.cs. Test zmiany Todo na Done sprawdza zarówno wynik usługi, jak i ponowny odczyt stanu z bazy. Test cofnięcia Done potwierdza błąd i zachowanie danych.
+## Izolacja
 
-## 5. Jak działa testowy host
-
-TaskFlowFactory wybiera środowisko Testing. Przed uruchomieniem programu podmienia rejestrację bazy na własne SQLite :memory: i zastępuje kalendarz przez FakeExternalCalendarClient. Testowe role trafiają do TestAuthHandler. Ten handler istnieje w projekcie testowym.
-
-Fabryka jest tworzona osobno w każdym teście i zamykana na końcu. Jej baza znika po zamknięciu połączenia. Zwykły plik taskflow.db pozostaje poza tym przepływem. Osobny test uruchamia dwa hosty i potwierdza niezależność ich danych.
-
-Sprawdzenie błędnego scenariusza powinno skończyć się czerwonym wynikiem z nazwą konkretnego testu i oczekiwaną wartością. Do poprawienia jest przyczyna różnicy, a nie samo ukrycie nieudanego testu.
+TaskFlowFactory wybiera środowisko Testing, osobną SQLite w pamięci, FakeExternalCalendarClient i TestAuthHandler. Każdy test zamyka własny host i połączenie. Baza aplikacji pozostaje poza tym przepływem. Osobny test potwierdza niezależność danych dwóch hostów.

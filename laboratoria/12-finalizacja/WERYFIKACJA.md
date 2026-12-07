@@ -1,18 +1,16 @@
-# Rejestr sprawdzenia rozwiązań
+# Weryfikacja rozwiązań
 
-Data: 6 grudnia 2026. Rejestr dotyczy technicznego wyniku i sposobu jego sprawdzenia.
+Sprawdzenie z 6 grudnia 2026.
 
-| Obszar | Cel | Rezultat | Weryfikacja | Decyzja |
-| --- | --- | --- | --- | --- |
-| Walidacja | Jeden zestaw reguł przy create i update | TaskRequestValidator i TaskLimits | Build, granice tytułu i opisu w testach, odczyt kolejności sprawdzeń | accepted |
-| Reguła Done | Zapobiec cofnięciu statusu zwykłą edycją | Konflikt 409, osobny reopen | Testy usług i API oraz rzeczywiste demo HTTP | accepted |
-| Klient kalendarza | Oddzielić HTTP od kontroli danych | EnsureSuccessfulStatus i MapHolidays | 21 testów kontraktu, wcześniejsze próby mocka i obecne demo Stub | accepted |
-| Logowanie | Zachować diagnostykę bez treści żądań i tokenów | LoggerMessage, pola i traceId | Build Recommended, przegląd szablonów i logów | accepted |
-| Docker | Powtarzalny build oraz osobny runtime | Obraz .NET 10, UID 1654 i osobne /data | Docker build i 4/4 odpowiedzi kontenera | accepted |
-| Skrypt sprawdzenia kontenera | Poczekać na uruchomienie API | Ponawianie także przy ConnectionError | Poprawa po pierwszym starcie i ponowna próba | modified |
-| Demo końcowe | Jeden stabilny przepływ CRUD, uprawnień i błędów | Osobna baza i 15 żądań, sprzątnięcie własnego zadania | Rzeczywiste uruchomienie, porównanie danych przed i po | accepted |
-| Nowa warstwa Repository | Uprościć dostęp do danych | Nie dodałem dodatkowego pośrednika | Odczyt prostych zapytań i istniejącego podziału | rejected |
+| Obszar | Rozwiązanie | Sprawdzenie |
+| --- | --- | --- |
+| Walidacja | Wspólne TaskRequestValidator i TaskLimits | Testy granic tytułu i opisu |
+| Reguła Done | Konflikt 409 i osobne reopen | Testy usług, API i demo HTTP |
+| Kalendarz | Osobne sprawdzanie HTTP i mapowanie danych | 21 testów kontraktu, mock i demo Stub |
+| Logi | LoggerMessage, nazwane pola i traceId | Analizatory oraz przegląd logów |
+| Docker | Osobny runtime, UID 1654 i katalog /data | Budowa obrazu i kontrola 4/4 |
+| Start kontenera | Ponawianie przy ConnectionError | Poprawka po pierwszej próbie i ponowne uruchomienie |
+| Demo | Osobna baza i 15 żądań | Porównanie danych przed i po |
+| Dostęp do bazy | EF Core bez dodatkowego Repository | Przegląd zapytań w TaskService |
 
-accepted oznacza przyjęcie rozwiązania po kontroli. modified oznacza poprawę przed użyciem. rejected oznacza odrzucenie zbędnego rozszerzenia. Przegląd dotyczy własnego projektu indywidualnego.
-
-Polecenia i scenariusz sprawdzenia opisałem w DEMO.md.
+[Polecenia](DEMO.md) · [Wyniki](WYNIK.md)

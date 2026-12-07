@@ -4,7 +4,7 @@ Data: 2 grudnia 2026
 Repozytorium: https://github.com/Kvcpfer/PZL-Nowakowski-Kacper
 Pull request: https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/11
 
-Wyniki testów odczytano z rzeczywistych raportów TRX.
+Wyniki pochodzą z raportów TRX.
 
 | Etap | Poprawne | Błędne | Pominięte | Plik lokalny w .local/temat-10 |
 | --- | --- | --- | --- | --- |

@@ -66,7 +66,7 @@ public record TaskResponse(int Id, string Title, string? Description,
 
 Id i CreatedAt nadaje serwer. Nowe zadanie zaczyna od Todo. Przy PUT identyfikator jest w trasie. Klient nie ustala Id ani daty utworzenia przez body.
 
-W rzeczywistym TaskFlow requesty zawierają też opcjonalne DueDate, a odpowiedź DueDate oraz obliczony Priority. Te pola pochodzą z poprzednich etapów projektu. API zwraca DTO bez właściwości nawigacyjnych Project i Comments. Sprawdzana jest długość tekstu, poprawność statusu i istnienie projektu.
+W TaskFlow requesty zawierają też opcjonalne DueDate, a odpowiedź DueDate oraz obliczony Priority. Te pola pochodzą z poprzednich etapów projektu. API zwraca DTO bez właściwości nawigacyjnych Project i Comments. Sprawdzana jest długość tekstu, poprawność statusu i istnienie projektu.
 
 PUT zastępuje edytowalne pola. Pominięte Description oraz DueDate są ustawiane na null. Odrzucony PUT nie zmienia pozostałych danych zadania.
 

@@ -19,7 +19,7 @@ Wykorzystano `Microsoft.AspNetCore.OpenApi` 10.0.15 oraz `Swashbuckle.AspNetCore
 
 JWT Bearer weryfikuje podpis, issuer, audience i ważność. Tokeny do lokalnych ćwiczeń wystawia narzędzie SDK `dotnet user-jwts`. Skrypt tworzy osobne profile User, Manager i Admin na 30 minut. Przesłanie odbywa się przez nagłówek Authorization w schemacie Bearer.
 
-Klucz podpisujący trafia do user-secrets poza repozytorium. Tokeny są w ignorowanym `.local/tokens.json`, z uprawnieniami pliku 600. Konfiguracja w Git zawiera publiczny issuer i audience. W oddawanych dokumentach nie ma aktywnych tokenów ani klucza.
+Klucz podpisujący trafia do user-secrets poza repozytorium. Tokeny są w ignorowanym `.local/tokens.json`, z uprawnieniami pliku 600. Konfiguracja w Git zawiera publiczny issuer i audience.
 
 Jest to lokalny model do testowania dostępu. Wdrożenie wymaga docelowego dostawcy tożsamości i konfiguracji środowiska. Tokeny deweloperskie nie są przyjmowane w sprawdzonym wariancie Production.
 

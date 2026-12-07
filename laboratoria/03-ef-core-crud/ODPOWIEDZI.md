@@ -16,7 +16,7 @@ Dla podanej encji `Project` wybieram tabelę `Projects`.
 
 EF Core odwzorowuje `int` na liczbę całkowitą, a tekst i datę na kolumny obsługiwane przez SQLite. `Id` identyfikuje projekt. `Description` jest opcjonalne, bo projekt może zostać utworzony bez opisu.
 
-W rzeczywistym modelu TaskFlow jest jeszcze `IsArchived`, zapisywane jako `INTEGER`. Wynika to z dodatkowej właściwości encji z poprzedniego tematu.
+W modelu TaskFlow jest jeszcze `IsArchived`, zapisywane jako `INTEGER`. Wynika to z dodatkowej właściwości encji z poprzedniego tematu.
 
 ## 2. Relacja Project 1:N TaskItem
 
@@ -35,7 +35,7 @@ Create - dodanie zadania.
 ```text
 pobierz projekt o podanym identyfikatorze
 jeżeli projekt nie istnieje, zakończ operację
-sprawdź dane zadania
+sprawdzenie danych zadania
 utwórz TaskItem z tytułem, projektem i statusem Todo
 dodaj zadanie do db.Tasks
 zapisz zmiany asynchronicznie
@@ -54,7 +54,7 @@ Update - zmiana statusu.
 ```text
 pobierz zadanie do edycji
 jeżeli zadanie nie istnieje, zakończ operację
-sprawdź nowy status
+sprawdzenie nowego statusu
 ustaw status zadania
 zapisz zmiany asynchronicznie
 ```
@@ -64,7 +64,7 @@ Delete - usunięcie zadania.
 ```text
 pobierz zadanie po identyfikatorze
 jeżeli zadanie nie istnieje, zakończ operację
-sprawdź zależności i regułę usuwania
+sprawdzenie zależności i reguły usuwania
 usuń zadanie z db.Tasks
 zapisz zmiany asynchronicznie
 ```

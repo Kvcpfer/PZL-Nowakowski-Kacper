@@ -35,7 +35,7 @@ Poniższe komunikaty odpowiadają zmianom podanym w poleceniu w tej samej kolejn
 | `kolejny` | `Clarify application setup instructions` | Poprawienie instrukcji uruchomienia |
 | `commit` | `Add API error handling` | Dodanie obsługi błędów |
 
-Doprecyzowanie nazwy poprawianego testu jest przykładem. W rzeczywistej pracy komunikat powinien odpowiadać temu, co faktycznie zmieniono.
+Nazwę testu doprecyzowałem przykładowo.
 
 ## 3. Kolejność pracy z Git
 
@@ -52,7 +52,7 @@ Najpierw aktualizujemy główną gałąź, aby zacząć od bieżącego stanu. Br
 
 ## 4. Analiza przykładowej historii
 
-W poleceniu Moodle ani w materiałach Tematu 1 nie wskazano konkretnej historii do przeanalizowania. Poniżej podano własny przykład. Identyfikatory, autorzy i zmiany w tej tabeli są fikcyjne i służą tylko do ćwiczenia.
+Przeanalizowałem własną przykładową historię. Dane w tabeli są fikcyjne.
 
 | Kolejność | Skrót | Autor | Komunikat | Zmodyfikowane obszary |
 | --- | --- | --- | --- | --- |

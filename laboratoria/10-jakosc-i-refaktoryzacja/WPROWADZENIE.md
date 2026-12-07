@@ -14,7 +14,7 @@ Refaktoryzacja zmienia strukturę kodu z zachowaniem oczekiwanego działania. Na
 
 ## Stan wyjściowy
 
-TaskFlow ma API, SQLite, usługi, autoryzację, wspólne błędy, integrację kalendarza i testy. Nie wymaga nowego projektu ani maszyny z Windows.
+TaskFlow ma API, SQLite, usługi, autoryzację, wspólne błędy, integrację kalendarza i testy.
 
 1. Sprawdziłem czysty stan repozytorium po Temacie 9.
 2. Wykonałem czystą kompilację Release z --warnaserror: 0 błędów i 0 ostrzeżeń przy dotychczasowych ustawieniach.

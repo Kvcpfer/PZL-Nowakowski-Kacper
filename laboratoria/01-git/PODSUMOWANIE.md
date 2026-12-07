@@ -20,4 +20,4 @@ Programowanie zaawansowane, laboratorium
 
 ## Sprawdzenie plików
 
-README zawiera cel aplikacji, technologie, autora i status pierwszego etapu. Odnośniki prowadzą do instrukcji środowiska i odpowiedzi. W `.gitignore` zapisałem pomijanie lokalnych haseł, bazy, kluczy i wyników kompilacji. Przykład historii w ćwiczeniu 4 jest oznaczony jako fikcyjny.
+README zawiera cel aplikacji, technologie, autora i status pierwszego etapu. Odnośniki prowadzą do instrukcji środowiska i odpowiedzi. W `.gitignore` zapisałem pomijanie lokalnych haseł, bazy, kluczy i wyników kompilacji.

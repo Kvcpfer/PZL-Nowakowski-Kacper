@@ -6,7 +6,7 @@ PR końcowy: https://github.com/Kvcpfer/PZL-Nowakowski-Kacper/pull/13
 
 ## Wybrany fragment
 
-Do analizy wybieram `TaskRequestValidator.ValidateDetails`. To przykład małej metody, której propozycję można przygotować z pomocą narzędzia. Sprawdzam jej działanie w TaskFlow.
+Przeanalizowałem `TaskRequestValidator.ValidateDetails`, czyli wspólną walidację danych tworzonego i edytowanego zadania.
 
 Oczekiwany wynik to wspólne sprawdzenie tytułu, opisu i ProjectId podczas tworzenia oraz aktualizacji zadania. Tytuł po Trim musi mieć 1-120 znaków, opis najwyżej 1000 znaków, a identyfikator projektu musi być dodatni. Istnienie i archiwizacja projektu są sprawdzane osobno w usłudze, ponieważ wymagają bazy.
 
@@ -26,4 +26,4 @@ Sprawdzenie objęło odczyt kodu, build Release z analizatorami Recommended, 71 
 
 ## Decyzja
 
-accepted. Przyjęty podział usuwa powtórzenie walidacji create i update, a metoda nadal jest krótka. Nie przenoszę do niej zapytań bazy ani reguły zmiany statusu, bo te operacje należą do usługi.
+Przyjąłem ten podział, ponieważ usuwa powtórzoną walidację create i update. Zapytania do bazy i reguła zmiany statusu pozostały w usłudze.

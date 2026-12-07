@@ -1,87 +1,90 @@
-# Temat 5 - jak sprawdzić API
+# Temat 5. Sprawdzenie API
 
-## 1. Uruchom aplikację
+## 1. Start aplikacji
 
-Otwórz terminal w katalogu `03-repozytorium-github` albo w katalogu repozytorium pobranego z GitHub.
+Polecenia dotyczą katalogu z TaskFlow.sln. Wersja końcowa wymaga JWT dla obu wariantów API.
 
 ```bash
 dotnet restore TaskFlow.sln
+python3 scripts/przygotuj_tokeny.py
 dotnet run --project TaskFlow.Api
 ```
 
-Możesz też uruchomić `Uruchom-TaskFlow.command` na Macu. Poczekaj na `Now listening on`. To okno terminala zostaw otwarte. Kolejne polecenia wpisuj w drugim oknie.
-
-## 2. Porównaj odczyty
-
-Otwórz w przeglądarce kolejno te adresy.
-
-- `http://127.0.0.1:5182/api/tasks`
-- `http://127.0.0.1:5182/api/controller/tasks`
-- `http://127.0.0.1:5182/api/tasks/1`
-- `http://127.0.0.1:5182/api/controller/tasks/1`
-
-W świeżej bazie pierwsze dwie strony pokażą tę samą listę, a kolejne to samo zadanie. Możesz dodać do adresu listy `?status=Todo` albo `?status=Todo&projectId=1&orderByDueDate=true`. Nieistniejący numer zadania da 404.
-
-## 3. Utwórz własne zadanie
-
-Projekt o numerze 1 jest w danych przykładowych. Jeżeli później go zmieniono lub usunięto, użyj numeru istniejącego aktywnego projektu.
+Po komunikacie `Now listening on` API działa na porcie 5182. Dalsze polecenia dotyczą drugiego terminala z tokenem Manager:
 
 ```bash
-curl -i -X POST http://127.0.0.1:5182/api/tasks \
+TOKEN=$(python3 -c 'import json; print(json.load(open(".local/tokens.json"))["Manager"])')
+```
+
+## 2. Porównanie odczytów
+
+```bash
+curl -i http://127.0.0.1:5182/api/tasks -H "Authorization: Bearer $TOKEN"
+curl -i http://127.0.0.1:5182/api/controller/tasks -H "Authorization: Bearer $TOKEN"
+curl -i http://127.0.0.1:5182/api/tasks/1 -H "Authorization: Bearer $TOKEN"
+curl -i http://127.0.0.1:5182/api/controller/tasks/1 -H "Authorization: Bearer $TOKEN"
+```
+
+W świeżej bazie pierwsze dwa odczyty zwracają tę samą listę, a kolejne to samo zadanie. Lista przyjmuje filtry `?status=Todo` oraz `?status=Todo&projectId=1&orderByDueDate=true`. Nieistniejący identyfikator daje 404.
+
+## 3. Utworzenie zadania
+
+Projekt 1 pochodzi z migracji. Żądanie wymaga istniejącego, aktywnego projektu.
+
+```bash
+curl -i -X POST http://127.0.0.1:5182/api/tasks -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"title":"Moje zadanie HTTP","description":"Przed zmianą","projectId":1,"dueDate":"2026-12-05T12:00:00Z"}'
 ```
 
-Oczekuj HTTP 201, pola id i nagłówka Location. W poniższym poleceniu zastąp NUMER otrzymanym identyfikatorem. Zmienna będzie używana w tym samym oknie terminala.
+Odpowiedź: 201, id oraz nagłówek Location. NUMER oznacza identyfikator z odpowiedzi:
 
 ```bash
 TASK_ID=NUMER
 ```
 
-## 4. Zmień całe zadanie przez PUT
+## 4. Pełna aktualizacja przez PUT
 
 ```bash
-curl -i -X PUT "http://127.0.0.1:5182/api/tasks/$TASK_ID" \
+curl -i -X PUT "http://127.0.0.1:5182/api/tasks/$TASK_ID" -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"title":"Zmienione zadanie HTTP","description":null,"status":"InProgress","projectId":1,"dueDate":null}'
 ```
 
-Oczekuj 200 i nowych danych. Opis i termin będą null. Wykonaj polecenie drugi raz. Id oraz CreatedAt powinny pozostać takie same. Lista nadal ma tylko jeden rekord utworzony w kroku 3.
+Odpowiedź: 200, nowe dane, opis i termin null. Ponowienie tego samego PUT zachowuje Id i CreatedAt oraz liczbę rekordów.
 
-## 5. Sprawdź odczyt i filtr
+## 5. Odczyt i filtry
 
 ```bash
-curl -i "http://127.0.0.1:5182/api/tasks/$TASK_ID"
-curl -i 'http://127.0.0.1:5182/api/tasks?status=InProgress&projectId=1'
-curl -i 'http://127.0.0.1:5182/api/controller/tasks?status=InProgress&projectId=1'
+curl -i "http://127.0.0.1:5182/api/tasks/$TASK_ID" -H "Authorization: Bearer $TOKEN"
+curl -i 'http://127.0.0.1:5182/api/tasks?status=InProgress&projectId=1' -H "Authorization: Bearer $TOKEN"
+curl -i 'http://127.0.0.1:5182/api/controller/tasks?status=InProgress&projectId=1' -H "Authorization: Bearer $TOKEN"
 ```
 
 Wszystkie odpowiedzi mają status 200. Listy z ostatnich dwóch poleceń powinny być takie same.
 
-## 6. Sprawdź błędne dane
+## 6. Błędne dane
 
 ```bash
-curl -i 'http://127.0.0.1:5182/api/tasks?status=Nieznany'
-curl -i -X PUT "http://127.0.0.1:5182/api/tasks/$TASK_ID" \
+curl -i 'http://127.0.0.1:5182/api/tasks?status=Nieznany' -H "Authorization: Bearer $TOKEN"
+curl -i -X PUT "http://127.0.0.1:5182/api/tasks/$TASK_ID" -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"title":"","status":"InProgress","projectId":1}'
 ```
 
-Oczekuj 400. Pusty tytuł nie powinien nadpisać zapisanego zadania.
+Odpowiedź: 400. Błędny tytuł nie zmienia zapisanego zadania.
 
-## 7. Usuń własny rekord
+## 7. Usunięcie zadania
 
 ```bash
-curl -i -X DELETE "http://127.0.0.1:5182/api/tasks/$TASK_ID"
-curl -i "http://127.0.0.1:5182/api/tasks/$TASK_ID"
+curl -i -X DELETE "http://127.0.0.1:5182/api/tasks/$TASK_ID" -H "Authorization: Bearer $TOKEN"
+curl -i "http://127.0.0.1:5182/api/tasks/$TASK_ID" -H "Authorization: Bearer $TOKEN"
 ```
 
-Pierwsza odpowiedź to 204 bez treści, druga 404. Usuwaj zadanie utworzone w kroku 3. Zatrzymaj serwer przez Control+C w pierwszym terminalu.
+Odpowiedzi: 204 bez treści, potem 404. Usuwany jest rekord z kroku 3. Control+C w pierwszym terminalu zatrzymuje API.
 
 ## Dodatkowe materiały
 
-W `TaskFlow.Api/TaskFlow.Api.http` są też requesty do zmiany statusu i ponownego otwarcia. Po utworzeniu zadania trzeba wpisać jego identyfikator w zmiennej taskId na początku pliku.
+TaskFlow.Api/TaskFlow.Api.http zawiera też zmianę statusu i ponowne otwarcie. Zmienna taskId wskazuje utworzone zadanie.
 
 Próba cofnięcia Done przez PATCH albo PUT daje 409. Jawne ponowne otwarcie jest dostępne pod `POST /api/tasks/{id}/reopen`.
-
-Ta instrukjca działa na obecnym środowisku macOS. Windows i maszyna wirtualna nie są potrzebne.

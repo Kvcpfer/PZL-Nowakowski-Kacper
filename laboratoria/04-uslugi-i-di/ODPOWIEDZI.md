@@ -40,7 +40,7 @@ W TaskFlow przykład SRP to oddzielenie `TaskEndpoints`, `TaskService` i `DueDat
 
 ## 4. Trzy strategie priorytetu
 
-Przygotowałem osobny, uruchamialny przykład `StrategyDemo`. To ćwiczenie korzysta z własnego `PriorityData`, które zawiera termin, informację o ważnym kliencie i typ zadania. Model bazy TaskFlow nie ma jeszcze klienta ani typu zadania, dlatego te dane są wyraźnie oddzielone od encji aplikacji.
+Przygotowałem osobny, uruchamialny przykład `StrategyDemo`. To ćwiczenie korzysta z własnego `PriorityData`, które zawiera termin, informację o ważnym kliencie i typ zadania. PriorityData należy do osobnego przykładu; model TaskFlow nie zawiera klienta ani typu zadania.
 
 Wspólny kontrakt przykładu jest następujący.
 
@@ -57,7 +57,7 @@ public interface ITaskPriorityStrategy
 | ClientPriorityStrategy | Ważny klient High, pozostały Normal |
 | TaskTypePriorityStrategy | Bug High, Feature Normal, inny typ Low |
 
-Są to własne reguły przykładu, bo polecenie nie podaje konkretnych progów. Każda klasa implementuje ten sam interfejs. Zmiana strategii nie zmienia kodu, który ją wywołuje.
+Progi dobrałem na potrzeby przykładu. Każda klasa implementuje ten sam interfejs. Zmiana strategii nie zmienia kodu, który ją wywołuje.
 
 Uruchomienie z katalogu repozytorium.
 
